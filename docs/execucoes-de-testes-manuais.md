@@ -50,9 +50,10 @@ internet passou a valer no release).
 ### #123 — Tabela de preços editável (RF-013, parte 1)
 
 **Onde rodar:** demonstração, com duas exceções. O passo 2 pede a tabela vazia, e
-a da demonstração vem cheia: **adiado** até existir o app de teste. O passo 5 se
-divide: a parte sem internet no app real, **só olhando**, e a remoção na
-demonstração.
+a da demonstração vem cheia: **adiado** até existir o app de teste, sem segurar o
+APK (CT-085 tem teste automatizado). O passo 5 se divide: a remoção na
+demonstração e a parte sem internet no app real, **só olhando**, logo depois de
+instalar o APK.
 
 1. Na agenda, tocar no ícone de etiqueta (Tabela de preços). **Esperado:** abre
    "Tabela de preços" com a dica de serviços independentes e combo no topo.
