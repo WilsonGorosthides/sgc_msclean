@@ -86,6 +86,21 @@ usado no dia a dia. Emulador Android e `fvm flutter run -d chrome` são a
 | Verificação manual em emulador Android | `fvm flutter run -d <emulador>` | Alternativa |
 | Verificação manual em web desktop | `fvm flutter run -d chrome` | Alternativa |
 
+**Qual banco.** O teste manual **não grava no banco real**. O aparelho (tabela
+acima) e o ambiente são escolhas separadas; o ambiente é o mais simples que
+consegue verificar o passo:
+
+| Ambiente | Comando | Usar para |
+|---|---|---|
+| Demonstração (padrão) | `fvm flutter run -d chrome -t lib/main_demo.dart` | Telas, cálculo e fluxo, com dados fictícios em memória |
+| App de teste, com Supabase próprio | A implementar | Banco, realtime, sem internet, avisos, contatos e SQL novo |
+| App real | APK de release instalado | Conferir, **sem gravar**, que a versão nova abre com os dados |
+
+Enquanto o app de teste não existe, o passo que precisa dele fica na pilha como
+"Adiado", em vez de ser feito no banco real. No celular da proprietária, só entra
+o APK de release: a demonstração tem o mesmo identificador e pode desinstalar o
+app. Motivos, desvantagens e opções descartadas em `arquitetura.md` §7.1.
+
 Isto **não** é uma matriz de compatibilidade de múltiplos modelos. O RNF-003 pede
 apenas que o app compile e funcione em Android e web desktop, sem exigência de
 cobertura de mercado (versões de Android, tamanhos de tela, fabricantes). O que se
@@ -312,3 +327,4 @@ verificação manual é feita em pilha, antes da instalação do APK.
 | 2026-11-13 | 1.7 | Wilson Gorosthides | §1.2: RF-010 e RF-005 (enxuto) entram na tabela de escopo como "Implementado" (issues #75 e #77); o parágrafo de fora de escopo deixa de citar o RF-005 e passa a listar os RFs da agenda que entram à medida que são entregues. |
 | 2026-11-13 | 1.8 | Wilson Gorosthides | Replanejamento do fluxo de entrega: §5.2 passa o gate para o CI (a suíte local do desenvolvedor deixa de ser exigida) e registra os testes manuais em pilha, rodados antes do APK (#23), como dívida assumida; §9 reescreve os passos 4 a 6 (PR, pilha manual, merge com CI verde). |
 | 2026-11-13 | 1.9 | Wilson Gorosthides | §1.2: RF-014 entra na tabela de escopo como "Implementado" (issue #79). |
+| 2026-12-10 | 1.10 | Wilson Gorosthides | §2.1: o teste manual deixa de gravar no banco real; define o ambiente de cada tipo de passo (demonstração, app de teste a implementar, app real sem gravar), com a decisão em `arquitetura.md` §7.1. |

@@ -51,6 +51,9 @@ Usuária única: a proprietária. Desenvolvedor solo.
   desenvolvedor roda a pilha inteira **antes de instalar o APK** (#23). É uma
   dívida assumida em 2026-11-13 para não atrasar cada entrega; o que a rodada
   achar vira issue de `fix`.
+- **Teste manual não grava no banco real**: cada bloco da pilha diz onde rodar
+  (demonstração, que é o padrão; app de teste, ainda a implementar; app real só
+  para conferir). Motivos e opções descartadas em `docs/arquitetura.md` §7.1.
 - **PR**: título `pr(<tipo>): ...`, corpo no template da GCS §6, `Closes #N` fora
   de backticks. Merge por merge commit; branch deletada depois.
 - **Docs sincronizados** no mesmo PR + **uma** linha no Histórico de Versões de

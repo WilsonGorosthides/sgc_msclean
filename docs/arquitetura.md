@@ -447,6 +447,49 @@ Em texto: a **AgendaScreen** é a tela inicial e consome as duas streams do **se
 
 * **Por que sem camada de repository.** Com uma única fonte de dados (Supabase) e operações CRUD diretas, uma camada de `repositories/` adicionaria indireção sem benefício no escopo do MVP. O `SupabaseService` já isola o acesso ao backend. A camada pode ser introduzida se surgirem múltiplas fontes de dados, cache local ou necessidade de trocar o backend sem tocar nas telas.
 
+### 7.1 Onde testar sem alterar os dados reais
+
+**Situação.** Há um único projeto Supabase, o mesmo do celular da proprietária, e o teste manual gravava nele, com "TESTE" no nome e exclusão no fim. Isso era aceitável enquanto o banco estava vazio. Quando a tabela de preços e a agenda estiverem em uso, um passo errado altera um preço ou apaga um atendimento de verdade, e o plano gratuito não oferece cópia para voltar atrás (#22).
+
+**Decisão (2026-12-10).** O teste manual não grava mais no banco real. Cada passo roda no ambiente mais simples que consegue verificá-lo:
+
+| Ambiente | Para quê | Situação |
+|---|---|---|
+| **1. Demonstração** (`lib/main_demo.dart`) | Telas, cálculo e fluxo. É o padrão | Pronta (#139) |
+| **2. App de teste** ("MS Clean TESTE", com Supabase próprio) | O que depende de banco, internet ou aparelho: gravação, realtime, fila sem internet, avisos, contatos, SQL novo | A implementar |
+| **3. App real** | Conferir **sem gravar** que o APK novo abre com os dados | Pronto (#109) |
+
+**Vantagens e desvantagens.**
+
+| Ambiente | Vantagens | Desvantagens |
+|---|---|---|
+| Demonstração | Não chega ao Supabase; nada a configurar; começa sempre do mesmo ponto; não expõe cliente real em print | Não verifica banco, RLS, realtime, fila sem internet, avisos nem contatos; nada persiste ao fechar; no Chrome não mostra o toque nem o tamanho de letra do celular |
+| App de teste | Percorre o mesmo código do app real; convive com ele no celular; serve para ensaiar o SQL antes do banco real e, no futuro, para o teste de ponta a ponta (`plano-de-testes.md` §2.3) | Todo SQL é aplicado duas vezes, e os dois bancos podem divergir; ocupa o segundo dos dois projetos ativos do plano gratuito; pausa após cerca de uma semana parado; mais uma configuração de build para manter |
+| App real, sem gravar | Única forma de ver o volume e os dados de verdade | Não verifica escrita; depende de disciplina, porque nada no app impede gravar |
+
+**O que o app de teste precisa ter**, quando for implementado:
+- `applicationId` próprio (ex.: sufixo `.teste`), para instalar ao lado do real, e nome e marca visíveis de "TESTE" na tela.
+- Arquivo de credenciais próprio, fora do git. O build de teste falha se ele faltar, em vez de cair no banco real.
+- Só dados fictícios. Dado de cliente real não é copiado para lá.
+
+**Cuidado com a demonstração no celular.** Ela tem o mesmo `applicationId` do app real. Instalada por `flutter run` num aparelho que já tem o app assinado com outra chave, o Flutter **desinstala** o antigo, e o que estiver na fila "aguardando envio" se perde (RNF-007). Rodar no Chrome ou num emulador. Além disso, o `.env` é um asset do `pubspec.yaml`: mesmo sem usá-lo, um APK da demonstração gerado na máquina do desenvolvedor leva a chave do banco real e não deve ser distribuído.
+
+**Opções descartadas.**
+
+| Opção | A favor | Por que não |
+|---|---|---|
+| Continuar no banco real com "TESTE" no nome | Custo zero; testa tudo | Depende de lembrar de apagar; editar preço ou excluir atendimento atinge dado real; o teste aparece no celular da proprietária |
+| Marcar as linhas de teste com uma coluna no banco real | Um projeto só | Toda consulta teria de filtrar a marca; um filtro esquecido mistura teste e real, e não protege contra editar a linha errada |
+| Outro schema no mesmo projeto | Não ocupa o segundo projeto | Mesma chave e mesmo projeto: um nome de schema errado separa o teste do dado real; um pico ou uma pausa atinge os dois |
+| Trocar o `.env` à mão, com o mesmo app | Nenhuma mudança de código | Fácil esquecer qual está ativo; o app é o mesmo no celular, então o espelho e a fila guardados num banco poderiam ser enviados ao outro |
+| Supabase local (Docker) | Isolado, sem limite de projetos, funciona sem internet | Docker no Windows e o celular tendo de alcançar o computador pela rede, para um desenvolvedor só; o repositório não tem migrations para montar o banco |
+| Branches de banco do Supabase | Feito para isso | Recurso de plano pago |
+| Copiar o banco antes e restaurar depois | Testa com dados de verdade | Restaurar apaga o que a proprietária anotou no meio tempo. A cópia (#22) continua necessária, como proteção e não como ambiente de teste |
+| Encher o banco de teste com os clientes reais | Volume e casos reais | Duplica dado pessoal de clientes sem necessidade; para volume, gerar dados fictícios |
+| Dar persistência e fila à demonstração | Evitaria o segundo projeto | Viraria um segundo backend simulado para manter, e passar nele não provaria que o banco aceita o dado |
+
+**Quando rever.** Se o projeto passar a ter migrations versionadas ou teste de ponta a ponta no CI, o Supabase local volta à mesa. Se o plano passar a pago, as branches de banco também.
+
 ## 8. Estratégia de Testes
 A auditoria registrou cobertura real de 0% — o único teste era o template padrão do Flutter, que falha porque procura widgets inexistentes neste app. A estratégia a partir daqui:
 
@@ -485,6 +528,7 @@ A auditoria registrou cobertura real de 0% — o único teste era o template pad
 | Android economizar bateria e segurar os avisos (RF-015, #95) | Alta em Samsung, Xiaomi e Motorola | Médio: aviso atrasado ou perdido | O app pede a liberação ao Android na primeira abertura, logo depois da permissão de notificação (#101, canal `msclean/bateria` na `MainActivity`); negado, pede de novo após 30 dias. Em Xiaomi, o "início automático" continua manual |
 | Perder a keystore do release ou as suas senhas (#109) | Baixa | Alto: nenhuma atualização instala por cima do app; a usuária teria de desinstalar, perdendo o que estiver na fila do aparelho | Keystore e `key.properties` fora do repositório, com cópia de segurança em dois lugares (nuvem pessoal e pendrive) e as senhas num gerenciador de senhas. Antes de desinstalar por esse motivo, esvaziar a fila (abrir o app com internet) |
 | Limite de linhas da API do Supabase ("Max rows", padrão 1000) cortar a stream: a primeira leitura da `.stream()` é um `select` sem paginação (#23) | Certa com a importação da agenda (4.371 clientes) | Alto: a lista e a busca mostram só os primeiros 1000 clientes em ordem alfabética, sem erro; com o tempo, o mesmo vale para `atendimentos` | Antes de importar, subir o "Max rows" no painel (Project Settings > Data API) para 20000. Sintoma se voltar: cliente que existe no painel e não aparece na busca. Solução de código, se a base crescer muito: paginar a leitura inicial com `range` |
+| Teste manual alterar ou apagar dado real | Média, enquanto só houver um banco | Alto: preço ou atendimento de verdade perdido, sem cópia para voltar | Testar na demonstração ou no app de teste; no app real, só conferir sem gravar (§7.1) |
 | Dados só no Supabase gratuito, sem cópia | Média | Alto | Exportar o CSV antes da entrega e com regularidade (#22) |
 
 ## 11. Histórico de Versões
@@ -527,6 +571,7 @@ A auditoria registrou cobertura real de 0% — o único teste era o template pad
 | 2026-11-19 | 2.32 | Wilson Gorosthides | §4: deslocamento em bloco próprio, gravado como peça `outro` com o valor ajustável; SQL de dados com o deslocamento a 20 (#134). |
 | 2026-11-19 | 2.33 | Wilson Gorosthides | §4: coluna `categoria` em `precos` (produto, mão de obra, imprevisto), produto que vem junto com o serviço da peça, chave `categoria` no jsonb `pecas` (ausente = mão de obra, inclusive o deslocamento) e o SQL dos grupos (issue #134). |
 | 2026-11-19 | 2.34 | Wilson Gorosthides | §5: modo demonstração (`lib/main_demo.dart` e `lib/demo/`), com dados fictícios em memória, para os prints do README sem expor clientes reais (issue #139). |
+| 2026-12-10 | 2.35 | Wilson Gorosthides | Nova §7.1: onde testar sem alterar os dados reais (demonstração, app de teste a implementar, app real sem gravar), com vantagens, desvantagens e opções descartadas; §10: risco do teste manual em dado real. |
 
 ## 12. Ambiente de Desenvolvimento
 Os seguintes softwares e configurações são necessários para iniciar o desenvolvimento:
