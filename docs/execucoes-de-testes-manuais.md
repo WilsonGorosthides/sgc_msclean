@@ -36,6 +36,11 @@
 Passos ainda não executados, por entrega, na ordem em que foram mergeadas.
 Rodar tudo antes de instalar o APK (issue #23).
 
+**Onde rodar:** nenhum passo grava no banco real (`plano-de-testes.md` §2.1). Cada
+bloco diz o seu ambiente; "demonstração" é
+`fvm flutter run -d chrome -t lib/main_demo.dart`, que volta ao início ao fechar,
+então não é preciso apagar nada no fim.
+
 **Antes de instalar:** o identificador do app mudou para `br.com.msclean.agenda`
 (PR da preparação do APK). Um APK antigo (`com.example.sgc_msclean`) aparece
 como **outro app**: desinstalar o antigo primeiro, para não ficarem dois ícones.
@@ -44,9 +49,10 @@ internet passou a valer no release).
 
 ### #123 — Tabela de preços editável (RF-013, parte 1)
 
-Testes manuais gravam no banco real (o mesmo do celular): usar serviços com
-"TESTE" no nome e apagá-los no fim. Se a proprietária já tiver começado a
-tabela de verdade, pular o passo 2.
+**Onde rodar:** demonstração, com duas exceções. O passo 2 pede a tabela vazia, e
+a da demonstração vem cheia: **adiado** até existir o app de teste. O passo 5 se
+divide: a parte sem internet no app real, **só olhando**, e a remoção na
+demonstração.
 
 1. Na agenda, tocar no ícone de etiqueta (Tabela de preços). **Esperado:** abre
    "Tabela de preços" com a dica de serviços independentes e combo no topo.
@@ -60,17 +66,16 @@ tabela de verdade, pular o passo 2.
    aparece no fim da lista com "R$ 90,50". (CT-082)
 4. Tocar no serviço TESTE, mudar para "por m²", apagar o valor e salvar.
    **Esperado:** "por m²" e "sem valor". (CT-082)
-5. Sem internet, fechar e reabrir o app e a tabela. **Esperado:** a tabela
-   aparece (guardada no aparelho) com o aviso de sem conexão. Com a internet de
-   volta, tocar na lixeira do TESTE, Cancelar (fica) e depois Remover.
+5. No app real, sem internet, fechar e reabrir o app e a tabela. **Esperado:** a
+   tabela aparece (guardada no aparelho) com o aviso de sem conexão. Na
+   demonstração, tocar na lixeira do TESTE, Cancelar (fica) e depois Remover.
    **Esperado:** "Serviço removido" e a linha sai. (CT-086, CT-083)
 
 ### #124 — Valor do atendimento calculado pela tabela (RF-013, parte 2)
 
-Antes: a tabela tem "Higienização sofá 3 lugares" e "Impermeabilização sofá 3
-lugares" com valor, "Higienização de tapete" com valor do m² e um serviço sem
-valor (ex.: "Remoção de odor"). Usar o cliente "TESTE" num dia passado e
-excluir o atendimento no fim.
+**Onde rodar:** demonstração. A tabela já vem com os valores de sofá e de tapete;
+antes do passo 3, apagar o valor de "Remoção de odor" na tabela de preços. Usar
+um dia passado.
 
 1. Novo atendimento, peça sofá. **Esperado:** só os serviços de sofá aparecem
    como opção. Marcar só a impermeabilização: "Total calculado" mostra o valor
@@ -86,10 +91,11 @@ excluir o atendimento no fim.
    total. Salvar com o valor digitado. (CT-091)
 5. Na tabela de preços, mudar o valor da higienização de sofá; abrir o
    atendimento salvo. **Esperado:** os serviços e o Valor seguem com os preços
-   do dia do registro. Excluir o atendimento TESTE e voltar a tabela ao valor
-   de antes. (CT-092)
+   do dia do registro. (CT-092)
 
 ### #141 — Item avulso pelo nome no resumo (RF-005)
+
+**Onde rodar:** demonstração.
 
 1. Num atendimento com o deslocamento e um avulso do quadro Outros (ex.:
    "Excesso de pelo de pet"), olhar o cartão na agenda, a linha de peças do
@@ -97,6 +103,9 @@ excluir o atendimento no fim.
    "outro", aparecem "deslocamento" e "excesso de pelo de pet". (CT-106)
 
 ### #129 — Resumo do histórico no atendimento (RF-011)
+
+**Onde rodar:** demonstração. Todas as clientes fictícias já têm atendimento: antes
+do passo 2, cadastrar uma cliente nova.
 
 1. Na agenda, tocar em "Novo atendimento" e escolher uma cliente que já foi
    atendida. **Esperado:** sob o nome, "última vez há … · R$ …" com o valor da
@@ -719,3 +728,4 @@ versão nova, assinada com a mesma chave, instala por cima sem perder dados.
 | 2026-11-19 | 1.39 | Wilson Gorosthides | Execução 015 (seletor de peças, grupos e produtos, pré-merge #134, PR #135): sete passos aprovados no celular; o bloco #134 e o SQL saem da pilha. |
 | 2026-11-19 | 1.40 | Wilson Gorosthides | Pilha: entra o passo do item avulso pelo nome no resumo (#141, CT-106), sem SQL. |
 | 2026-11-19 | 1.41 | Wilson Gorosthides | Pilha: entram os passos do resumo do histórico no atendimento (#129, CT-107), sem SQL. |
+| 2026-12-10 | 1.42 | Wilson Gorosthides | Pilha: cada bloco diz onde rodar, sem gravar no banco real (`plano-de-testes.md` §2.1); o passo 2 da #123 fica adiado até existir o app de teste. |
