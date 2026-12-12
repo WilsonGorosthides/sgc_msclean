@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/atendimento.dart';
 import '../models/client_model.dart';
 import '../services/avisos_do_aparelho.dart';
+import '../services/maps_launcher.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -21,7 +22,8 @@ import 'tabela_de_precos_screen.dart';
 // lista de clientes (RF-003) e a tabela de preços (RF-013) ficam a um toque,
 // na barra do topo.
 class AgendaScreen extends StatefulWidget {
-  const AgendaScreen({super.key, this.service, this.agora, this.avisos});
+  const AgendaScreen(
+      {super.key, this.service, this.agora, this.avisos, this.abrirLocalNoMaps});
 
   // Nos testes injeta-se um service falso; em produção usa o real.
   final SupabaseService? service;
@@ -32,6 +34,10 @@ class AgendaScreen extends StatefulWidget {
   // Relógio injetável: a agenda nunca lê DateTime.now() direto (CT-029).
   final DateTime Function()? agora;
 
+  // Abertura do Local no mapa (RF-009, #88); injetável nos testes, em produção
+  // usa `abrirLocalNoMaps` (url_launcher).
+  final Future<void> Function(String local)? abrirLocalNoMaps;
+
   @override
   State<AgendaScreen> createState() => _AgendaScreenState();
 }
@@ -41,6 +47,8 @@ class _AgendaScreenState extends State<AgendaScreen> {
   late final DateTime Function() _agora = widget.agora ?? DateTime.now;
   late final AgendadorDeAvisos _avisos =
       widget.avisos ?? AvisosDoAparelho.instancia;
+  late final Future<void> Function(String) _abrirMaps =
+      widget.abrirLocalNoMaps ?? abrirLocalNoMaps;
   StreamSubscription<DateTime>? _assinaturaToques;
 
   // Duas assinaturas únicas, abertas junto da tela: assim o primeiro quadro
@@ -291,6 +299,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 ? _avisarPendente()
                 : _abrirFormulario(atendimento: a),
             aoMarcar: _marcar,
+            aoAbrirMapa: _abrirMaps,
           ),
         ),
       ],
@@ -601,6 +610,7 @@ class _DiaSelecionado extends StatelessWidget {
     required this.clientes,
     required this.aoTocar,
     required this.aoMarcar,
+    required this.aoAbrirMapa,
   });
 
   final DateTime dia;
@@ -609,6 +619,7 @@ class _DiaSelecionado extends StatelessWidget {
   final List<ClientModel> clientes;
   final void Function(Atendimento) aoTocar;
   final void Function(Atendimento, {bool? feito, bool? pago}) aoMarcar;
+  final Future<void> Function(String local) aoAbrirMapa;
 
   @override
   Widget build(BuildContext context) {
@@ -649,6 +660,7 @@ class _DiaSelecionado extends StatelessWidget {
               aoTocar: () => aoTocar(a),
               aoMarcarFeito: () => aoMarcar(a, feito: !a.feito),
               aoMarcarPago: () => aoMarcar(a, pago: !a.pago),
+              aoAbrirMapa: () => aoAbrirMapa(a.local),
             ),
           const SizedBox(height: AppSpacing.xl),
         ],
@@ -725,6 +737,7 @@ class _CartaoAtendimento extends StatelessWidget {
     required this.aoTocar,
     required this.aoMarcarFeito,
     required this.aoMarcarPago,
+    required this.aoAbrirMapa,
   });
 
   final Atendimento atendimento;
@@ -732,6 +745,7 @@ class _CartaoAtendimento extends StatelessWidget {
   final VoidCallback aoTocar;
   final VoidCallback aoMarcarFeito;
   final VoidCallback aoMarcarPago;
+  final VoidCallback aoAbrirMapa;
 
   @override
   Widget build(BuildContext context) {
@@ -787,7 +801,22 @@ class _CartaoAtendimento extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (a.local.isNotEmpty) Text(a.local, style: apoio),
+                    // ABRIR NO MAPA (RF-009, #88): o ícone tem o seu próprio
+                    // alvo de toque e não abre a edição do atendimento.
+                    if (a.local.trim().isNotEmpty)
+                      Row(
+                        children: [
+                          Expanded(child: Text(a.local, style: apoio)),
+                          IconButton(
+                            key: Key('abrir_maps_${a.id}'),
+                            icon: const Icon(Icons.map_outlined),
+                            color: AppColors.primaria,
+                            tooltip: 'Abrir no mapa',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: aoAbrirMapa,
+                          ),
+                        ],
+                      ),
                     if (a.pecas.isNotEmpty)
                       Text(a.pecas.map((p) => p.resumo).join(' · '),
                           style: apoio),
