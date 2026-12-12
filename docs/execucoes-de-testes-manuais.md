@@ -75,23 +75,28 @@ instalar o APK.
 ### #124 — Valor do atendimento calculado pela tabela (RF-013, parte 2)
 
 **Onde rodar:** demonstração. A tabela já vem com os valores de sofá e de tapete;
-antes do passo 3, apagar o valor de "Remoção de odor" na tabela de preços. Usar
-um dia passado.
+antes do passo 3, apagar o valor de um serviço de "Imprevistos" (ex.: "Urina com
+odor") na tabela de preços. Usar um dia passado. A tela "Peças e valor" mostra o
+total no rodapé; o deslocamento (R$ 20,00) já vem ligado e entra em todo total.
 
-1. Novo atendimento, peça sofá. **Esperado:** só os serviços de sofá aparecem
-   como opção. Marcar só a impermeabilização: "Total calculado" mostra o valor
-   dela e o campo Valor acompanha. Marcar também a higienização: o total soma
-   os dois. Mudar a quantidade para 2: o total dobra. (CT-087, CT-089, CT-090)
-2. Adicionar uma peça tapete, marcar a higienização por m² e informar 8 × 4,5.
-   **Esperado:** antes das medidas, aviso "Falta medida"; depois, o tapete
-   soma 36 × o valor do m². (CT-088)
-3. Adicionar uma peça "outro" e marcar o serviço sem valor. **Esperado:**
+1. Novo atendimento, "Adicionar peças e valor", peça Sofá. **Esperado:** só os
+   serviços de sofá aparecem como opção. Marcar só "Impermeabilizar": o total
+   do rodapé vira R$ 300,00 (280 + o deslocamento). Marcar também "Higienizar":
+   R$ 500,00. Tocar de novo em Sofá ("Pôr outro sofá") e marcar a
+   impermeabilização no "Sofá 2": o total soma mais 280. (CT-087, CT-089, CT-090)
+2. Adicionar uma peça Tapete e marcar "Higienizar" (por m²). **Esperado:** antes
+   das medidas, "informe as medidas" no cartão e "Falta medida: Higienização de
+   tapete" no rodapé, sem mudar o total. Com largura 8 m e comprimento 4,5 m
+   (botões +/− de 0,5 em 0,5): "36 m²" e o total soma 36 × o valor do m². (CT-088)
+3. Adicionar uma peça "Outros" e marcar o serviço sem valor. **Esperado:**
    aviso "Sem valor na tabela" com o nome dele; o total não muda. (CT-090)
-4. Digitar outro valor no campo Valor (desconto). **Esperado:** o valor
-   digitado fica, mesmo mudando peças; aparece "Usar o calculado", que volta ao
-   total. Salvar com o valor digitado. (CT-091)
+   *(Não verificado na rodada de 2026-12-11: o toque em "Outros" não abriu a peça.)*
+4. Tocar em "Mudar valor", digitar outro valor (desconto) e "Usar este valor".
+   **Esperado:** o rodapé mostra o valor digitado e "calculado R$ …"; mudando
+   peças, o valor digitado fica e só o calculado muda; "Usar o calculado" volta
+   ao total. Salvar com o valor digitado. (CT-091)
 5. Na tabela de preços, mudar o valor da higienização de sofá; abrir o
-   atendimento salvo. **Esperado:** os serviços e o Valor seguem com os preços
+   atendimento salvo. **Esperado:** os serviços e o valor seguem com os preços
    do dia do registro. (CT-092)
 
 ### #141 — Item avulso pelo nome no resumo (RF-005)
@@ -730,3 +735,4 @@ versão nova, assinada com a mesma chave, instala por cima sem perder dados.
 | 2026-11-19 | 1.40 | Wilson Gorosthides | Pilha: entra o passo do item avulso pelo nome no resumo (#141, CT-106), sem SQL. |
 | 2026-11-19 | 1.41 | Wilson Gorosthides | Pilha: entram os passos do resumo do histórico no atendimento (#129, CT-107), sem SQL. |
 | 2026-12-10 | 1.42 | Wilson Gorosthides | Pilha: cada bloco diz onde rodar, sem gravar no banco real (`plano-de-testes.md` §2.1); o passo 2 da #123 fica adiado até existir o app de teste. |
+| 2026-12-11 | 1.43 | Wilson Gorosthides | Pilha: passos da #124 reescritos conforme a tela "Peças e valor" atual (deslocamento no total, "Pôr outro sofá", "Mudar valor"); passos 1, 2 e 4 conferidos na demonstração web, o 3 fica a verificar. |
