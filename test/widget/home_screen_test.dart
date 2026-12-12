@@ -65,6 +65,31 @@ void main() {
   }
 
   group('home_screen_test:', () {
+    // #112: com o "Max rows" do Supabase de volta a 1000, a lista para ali
+    // sem erro; a tela avisa em vez de esconder clientes em silêncio.
+    testWidgets('lista que para em 1000 clientes avisa que pode estar incompleta',
+        (tester) async {
+      final mil = [
+        for (var i = 0; i < 1000; i++)
+          ClientModel(id: '$i', nome: 'Cliente $i', telefones: const ['11 90000-0000'])
+      ];
+      when(() => service.getClientsStream()).thenAnswer((_) => Stream.value(mil));
+
+      await bombearTela(tester);
+
+      expect(find.byKey(const Key('aviso_lista_cortada')), findsOneWidget);
+    });
+
+    testWidgets('lista fora do limite não mostra o aviso de incompleta',
+        (tester) async {
+      when(() => service.getClientsStream())
+          .thenAnswer((_) => Stream.value([ana, bruno, carla]));
+
+      await bombearTela(tester);
+
+      expect(find.byKey(const Key('aviso_lista_cortada')), findsNothing);
+    });
+
     testWidgets('lista populada em ordem alfabética', (tester) async {
       when(() => service.getClientsStream())
           .thenAnswer((_) => Stream.value([ana, bruno, carla]));
