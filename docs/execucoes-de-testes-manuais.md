@@ -122,6 +122,18 @@ do passo 2, cadastrar uma cliente nova.
    **Esperado:** a linha não conta o próprio atendimento: mostra a visita
    anterior a ele. (CT-107)
 
+### #88 — Mapa no cartão do atendimento (RF-009, PR #150)
+
+**Onde rodar:** demonstração; no celular, o passo 1 também vale só olhando,
+depois de instalar o APK (tocar no mapa não grava nada).
+
+1. Na agenda, num atendimento com Local, tocar no ícone de mapa ao lado do
+   Local. **Esperado:** abre o Google Maps (no navegador, uma aba nova) buscando
+   o Local com "Campo Grande - MS"; a edição do atendimento **não** abre. (CT-108)
+2. Olhar um atendimento sem Local. **Esperado:** não há ícone de mapa. (CT-108)
+3. Tocar no resto do cartão desse atendimento com Local. **Esperado:** abre a
+   edição normalmente. (CT-108)
+
 ## Execução 001 — Verificação manual do RF-001 (pré-merge do PR #44)
 
 - **Data:** 2026-07-16
@@ -736,3 +748,4 @@ versão nova, assinada com a mesma chave, instala por cima sem perder dados.
 | 2026-11-19 | 1.41 | Wilson Gorosthides | Pilha: entram os passos do resumo do histórico no atendimento (#129, CT-107), sem SQL. |
 | 2026-12-10 | 1.42 | Wilson Gorosthides | Pilha: cada bloco diz onde rodar, sem gravar no banco real (`plano-de-testes.md` §2.1); o passo 2 da #123 fica adiado até existir o app de teste. |
 | 2026-12-11 | 1.43 | Wilson Gorosthides | Pilha: passos da #124 reescritos conforme a tela "Peças e valor" atual (deslocamento no total, "Pôr outro sofá", "Mudar valor"); passos 1, 2 e 4 conferidos na demonstração web, o 3 fica a verificar. |
+| 2026-12-12 | 1.44 | Wilson Gorosthides | Pilha: entram os passos do mapa no cartão do atendimento (#88, CT-108), sem SQL. |

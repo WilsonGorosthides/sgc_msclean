@@ -478,7 +478,7 @@
 
 ### CT-108 — Abrir o local do atendimento no Google Maps
 - **Critério:** "No **cartão do atendimento** da agenda, quando o **Local** está preenchido, um ícone de mapa abre o Local no Google Maps, com **Campo Grande - MS** como âncora quando o Local não cita a cidade; sem Local, o ícone não aparece. Tocar no ícone **não abre** a edição do atendimento."
-- **Tipo:** Unitário + Widget · **Situação:** a implementar — `maps_launcher_test: urlMapsDoLocal busca o local com a âncora da cidade` · `maps_launcher_test: urlMapsDoLocal vazio é nula; local que já cita a cidade não repete a âncora` · `agenda_screen_test: cartão com local mostra o mapa e abre o local sem abrir a edição` · `agenda_screen_test: cartão sem local não mostra o mapa`
+- **Tipo:** Unitário + Widget · **Situação:** implementado — `maps_launcher_test: urlMapsDoLocal busca o local com a âncora da cidade` · `maps_launcher_test: urlMapsDoLocal vazio é nula; local que já cita a cidade não repete a âncora` · `agenda_screen_test: cartão com local mostra o mapa e abre o local sem abrir a edição` · `agenda_screen_test: cartão sem local não mostra o mapa`
 - **Pré-condições:** agenda de hoje com um atendimento com Local "Rua das Flores, 10 - Centro" e outro sem Local; abertura do mapa injetada na `AgendaScreen` (parâmetro `abrirLocalNoMaps`), como no CT-028.
 - **Passos:**
   1. Montar a URL do Maps a partir de "Rua das Flores, 10 - Centro", de um Local vazio (só espaços) e de "Av. Afonso Pena, 100, Campo Grande".
@@ -1407,5 +1407,5 @@ falso, que pode estar "fora do ar", e um armazenamento em memória no lugar do
 | 2026-11-19 | 1.51 | Wilson Gorosthides | CT-103, CT-104 e CT-105 passam a "implementado" (grupos da tabela e produto junto com o serviço, issue #134). |
 | 2026-11-19 | 1.52 | Wilson Gorosthides | CT-106 (issue #141): item avulso pelo nome no resumo das peças, e não "outro". |
 | 2026-11-19 | 1.53 | Wilson Gorosthides | CT-107 (issue #129): resumo do histórico no atendimento, sob o cliente escolhido. |
-| 2026-12-12 | 1.54 | Wilson Gorosthides | CT-108 (issue #88): ícone de mapa no cartão do atendimento abre o Local no Google Maps. "A implementar". |
+| 2026-12-12 | 1.54 | Wilson Gorosthides | CT-108 (issue #88): ícone de mapa no cartão do atendimento abre o Local no Google Maps; implementado. |
 | 2026-11-17 | 1.36 | Wilson Gorosthides | CT-055 ganha o teste da linha repetida pelo banco (bug #128: atendimento em dobro na agenda). |
