@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../services/supabase_service.dart';
 import '../services/maps_launcher.dart';
+import '../utils/limite_da_api.dart';
 import '../models/client_model.dart';
 import '../models/endereco.dart';
 import 'client_form_screen.dart';
@@ -147,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 }
 
-                return ListView.builder(
+                final lista = ListView.builder(
                   itemCount: clientes.length,
                   itemBuilder: (context, index) {
                     final cliente = clientes[index];
@@ -249,6 +250,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 );
+                // LISTA CORTADA (#112): parar num múltiplo exato de 1000 é o
+                // sinal do limite de linhas da API; avisa em vez de esconder.
+                if (!listaPodeTerSidoCortada(_carregados.length)) return lista;
+                return Column(
+                  children: [
+                    const _AvisoListaCortada(),
+                    Expanded(child: lista),
+                  ],
+                );
               },
             ),
           ),
@@ -258,6 +268,41 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: _abrirFormulario,
         child: const Icon(Icons.person_add),
+      ),
+    );
+  }
+}
+// Faixa do #112, no mesmo tom da de "sem conexão": a lista funciona, mas pode
+// faltar cliente; quem resolve é o desenvolvedor, no painel do Supabase.
+class _AvisoListaCortada extends StatelessWidget {
+  const _AvisoListaCortada();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('aviso_lista_cortada'),
+      width: double.infinity,
+      color: AppColors.tardeFundo,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.warning_amber, size: AppSpacing.lg,
+              color: AppColors.tarde),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              'A lista pode estar incompleta: algum cliente pode não aparecer '
+              'na busca. Avise o desenvolvedor.',
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: AppColors.tarde),
+            ),
+          ),
+        ],
       ),
     );
   }
