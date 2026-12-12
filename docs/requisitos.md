@@ -80,6 +80,7 @@ O sistema deve permitir abrir o endereço de um cliente no Google Maps.
   - A partir de um cliente **com endereço**, uma ação (ícone de mapa no item da lista) abre o endereço no Google Maps.
   - A consulta ao mapa usa os campos de "chegar" (logradouro, número, bairro) com **Campo Grande - MS** como âncora fixa; complemento e ponto de referência não entram (atrapalham a geolocalização).
   - Quando o cliente **não tem endereço**, a ação não é exibida.
+  - No **cartão do atendimento** da agenda, quando o **Local** está preenchido, um ícone de mapa abre o Local no Google Maps, com **Campo Grande - MS** como âncora quando o Local não cita a cidade; sem Local, o ícone não aparece. Tocar no ícone **não abre** a edição do atendimento (issue #88).
 
 #### RF-016 - Trazer Cliente dos Contatos do Celular
 O sistema deve permitir trazer nome e telefone de um contato do celular, em vez de digitá-los.
@@ -433,3 +434,4 @@ O sistema deve ter um mecanismo de login para o único usuário (a proprietária
 | 2026-11-19 | 3.18 | Wilson Gorosthides | RF-013, pedido do desenvolvedor depois do terceiro teste no celular (#134): itens da tabela em grupos (produto, mão de obra, imprevisto) como no app de referência; produto vem junto com o serviço da peça (impermeabilizar = aplicação + impermeabilizante); o registro grava o grupo e o deslocamento é mão de obra, para a nota do orçamento (RF-017). |
 | 2026-11-19 | 3.19 | Wilson Gorosthides | RF-005: no resumo das peças, o item do quadro Outros aparece pelo nome (deslocamento, avulso), e não como "outro" (issue #141, achado nos prints do modo demonstração). |
 | 2026-11-19 | 3.20 | Wilson Gorosthides | RF-011: resumo do histórico no atendimento, sob o cliente escolhido (issue #129, achado do teste manual do #81). |
+| 2026-12-12 | 3.21 | Wilson Gorosthides | RF-009: ícone de mapa no cartão do atendimento da agenda abre o Local no Google Maps (issue #88). |
