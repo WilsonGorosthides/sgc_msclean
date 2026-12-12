@@ -87,7 +87,7 @@ void main() {
   });
 
   Future<void> bombear(WidgetTester tester, List<Atendimento> atendimentos,
-      {DateTime? agora}) async {
+      {DateTime? agora, Future<void> Function(String)? abrirMaps}) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -96,7 +96,10 @@ void main() {
         .thenAnswer((_) => Stream.value(atendimentos));
     await tester.pumpWidget(MaterialApp(
       home: AgendaScreen(
-          service: service, agora: () => agora ?? hoje, avisos: avisos),
+          service: service,
+          agora: () => agora ?? hoje,
+          avisos: avisos,
+          abrirLocalNoMaps: abrirMaps),
     ));
     await tester.pump();
   }
@@ -162,6 +165,35 @@ void main() {
       expect(find.text('09:00'), findsOneWidget);
       expect(find.text('sem hora'), findsOneWidget);
       expect(find.text('Rua das Garças, 570'), findsOneWidget);
+    });
+
+    // CT-108 (RF-009, #88): o Local do atendimento abre no Google Maps.
+    testWidgets('cartão com local mostra o mapa e abre o local sem abrir a edição',
+        (tester) async {
+      final abertos = <String>[];
+      await bombear(tester, [
+        Atendimento(
+          id: 'a',
+          data: hoje,
+          periodo: Periodo.manha,
+          clienteId: '1',
+          local: 'Rua das Flores, 10 - Centro',
+        ),
+      ], abrirMaps: (local) async => abertos.add(local));
+
+      await tocar(tester, 'abrir_maps_a');
+      await tester.pumpAndSettle();
+
+      expect(abertos, ['Rua das Flores, 10 - Centro']);
+      expect(find.byType(AtendimentoFormScreen), findsNothing);
+    });
+
+    testWidgets('cartão sem local não mostra o mapa', (tester) async {
+      await bombear(tester, [at('b', hoje, Periodo.manha, '2')],
+          abrirMaps: (_) async {});
+
+      expect(find.byKey(const Key('atendimento_b')), findsOneWidget);
+      expect(find.byKey(const Key('abrir_maps_b')), findsNothing);
     });
 
     testWidgets('cada período exibe quantos atendimentos tem', (tester) async {

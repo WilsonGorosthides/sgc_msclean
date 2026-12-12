@@ -23,3 +23,23 @@ Future<void> abrirEnderecoNoMaps(Endereco endereco) async {
   if (url == null) return;
   await launchUrl(url, mode: LaunchMode.externalApplication);
 }
+
+// URL de busca do Local de um atendimento (RF-009, #88). O Local é texto livre
+// (vem do resumo do endereço, mas pode ser editado): leva a âncora da cidade,
+// a não ser que já a cite. Null quando está vazio.
+Uri? urlMapsDoLocal(String local) {
+  final consulta = local.trim();
+  if (consulta.isEmpty) return null;
+  final jaCitaACidade = consulta.toLowerCase().contains('campo grande');
+  return Uri.https('www.google.com', '/maps/search/', {
+    'api': '1',
+    'query': jaCitaACidade ? consulta : '$consulta, ${Endereco.cidadeFixa}',
+  });
+}
+
+// Abre o Local do atendimento no Google Maps; no-op quando está vazio.
+Future<void> abrirLocalNoMaps(String local) async {
+  final url = urlMapsDoLocal(local);
+  if (url == null) return;
+  await launchUrl(url, mode: LaunchMode.externalApplication);
+}
