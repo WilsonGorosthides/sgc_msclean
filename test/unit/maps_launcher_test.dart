@@ -24,5 +24,24 @@ void main() {
     test('urlMaps de endereço vazio é nula (nada a abrir)', () {
       expect(urlMaps(const Endereco()), isNull);
     });
+
+    // CT-108 (RF-009, #88): o Local do atendimento é texto livre.
+    test('urlMapsDoLocal busca o local com a âncora da cidade', () {
+      final url = urlMapsDoLocal('Rua das Flores, 10 - Centro');
+
+      expect(url, isNotNull);
+      expect(url!.host, 'www.google.com');
+      expect(url.path, '/maps/search/');
+      expect(url.queryParameters['api'], '1');
+      expect(url.queryParameters['query'],
+          'Rua das Flores, 10 - Centro, Campo Grande - MS');
+    });
+
+    test('urlMapsDoLocal vazio é nula; local que já cita a cidade não repete a âncora',
+        () {
+      expect(urlMapsDoLocal('   '), isNull);
+      expect(urlMapsDoLocal('Av. Afonso Pena, 100, Campo Grande')!
+          .queryParameters['query'], 'Av. Afonso Pena, 100, Campo Grande');
+    });
   });
 }
