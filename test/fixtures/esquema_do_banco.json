@@ -1,0 +1,35 @@
+{
+  "_como_atualizar": "Retrato do schema public do Supabase (docs/arquitetura.md §4), tirado em 2026-12-15 do projeto de testes. Se o desenvolvedor mudar o schema no painel, atualize este arquivo no mesmo PR; test/unit/contrato_do_banco_test.dart compara o que o app grava com ele. Cada coluna: [tipo, aceita_nulo, tem_default, valores_aceitos_pelo_check ou null].",
+  "clientes": {
+    "id": ["uuid", false, true, null],
+    "nome": ["text", false, false, null],
+    "endereco": ["jsonb", true, false, null],
+    "telefones": ["text[]", false, true, null]
+  },
+  "atendimentos": {
+    "id": ["uuid", false, true, null],
+    "data": ["date", false, false, null],
+    "periodo": ["text", false, false, ["manha", "tarde"]],
+    "hora": ["time", true, false, null],
+    "cliente_id": ["uuid", false, false, null],
+    "local": ["text", true, false, null],
+    "pecas": ["jsonb", false, true, null],
+    "valor": ["numeric", true, false, null],
+    "criado_em": ["timestamptz", false, true, null],
+    "feito": ["boolean", false, true, null],
+    "pago": ["boolean", false, true, null]
+  },
+  "precos": {
+    "id": ["uuid", false, true, null],
+    "nome": ["text", false, false, null],
+    "unidade": ["text", false, false, ["peca", "m2"]],
+    "valor": ["numeric", true, false, null],
+    "ordem": ["integer", false, true, null],
+    "criado_em": ["timestamptz", false, true, null],
+    "peca": ["text", true, false, ["sofa", "tapete", "poltrona", "cortina", "colchao", "cadeira"]],
+    "variante": ["text", true, false, null],
+    "servico": ["text", true, false, ["higienizar", "impermeabilizar"]],
+    "retratil": ["boolean", false, true, null],
+    "categoria": ["text", false, true, ["produto", "mao_de_obra", "imprevisto"]]
+  }
+}
