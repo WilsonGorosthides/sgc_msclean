@@ -37,7 +37,9 @@ Usuária única: a proprietária. Desenvolvedor solo.
   e o agente não altera o Supabase. Toda mudança de schema ou de RLS vai como
   SQL no corpo do PR e em `docs/arquitetura.md` §4; o desenvolvedor roda no
   painel. SQL ainda não aplicado é avisado no fim da entrega e listado no topo
-  da pilha de verificação manual.
+  da pilha de verificação manual. O mesmo PR atualiza o retrato
+  `test/fixtures/esquema_do_banco.json`, contra o qual o
+  `contrato_do_banco_test` confere o que o app grava.
 - **Gate é o CI**: o agente roda apenas testes **direcionados** ao(s)
   arquivo(s) da feature durante o desenvolvimento (red→green); a suíte completa
   e o `analyze` rodam no CI do PR (`analyze + test`), que é o gate do merge.
