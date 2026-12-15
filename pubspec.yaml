@@ -55,6 +55,8 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
   mocktail: ^1.0.5
+  # cliente HTTP falso: testa o que o service manda ao banco sem abrir rede
+  http: ^1.6.0
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.7
 
