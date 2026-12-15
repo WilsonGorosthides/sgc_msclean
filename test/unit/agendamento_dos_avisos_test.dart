@@ -27,6 +27,8 @@ Aviso aviso(int id, String titulo, DateTime quando, DateTime dia) => Aviso(
 void main() {
   late PluginFalso plugin;
   late AvisosDoAparelho avisos;
+  late List<String> ordem; // 'cancelar' e 'agendar:<id>', como chegaram
+  late List<Map<Symbol, dynamic>> agendados; // argumentos de cada agendamento
 
   final dia = DateTime(2026, 12, 16);
   final seteHoras = DateTime(2026, 12, 16, 7);
@@ -42,6 +44,8 @@ void main() {
   setUp(() {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     plugin = PluginFalso();
+    ordem = [];
+    agendados = [];
     when(() => plugin.initialize(
           settings: any(named: 'settings'),
           onDidReceiveNotificationResponse:
@@ -49,7 +53,7 @@ void main() {
         )).thenAnswer((_) async => true);
     when(() => plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>()).thenReturn(null);
-    when(() => plugin.cancelAll()).thenAnswer((_) async {});
+    when(() => plugin.cancelAll()).thenAnswer((_) async => ordem.add('cancelar'));
     when(() => plugin.zonedSchedule(
           id: any(named: 'id'),
           title: any(named: 'title'),
@@ -58,7 +62,10 @@ void main() {
           notificationDetails: any(named: 'notificationDetails'),
           androidScheduleMode: any(named: 'androidScheduleMode'),
           payload: any(named: 'payload'),
-        )).thenAnswer((_) async {});
+        )).thenAnswer((i) async {
+      ordem.add('agendar:${i.namedArguments[#id]}');
+      agendados.add(i.namedArguments);
+    });
     avisos = AvisosDoAparelho.comPlugin(plugin);
   });
 
@@ -72,40 +79,24 @@ void main() {
         aviso(2, 'Cobrar: Ana', dezHoras, DateTime(2026, 12, 16)),
       ]);
 
-      verifyInOrder([
-        () => plugin.cancelAll(),
-        () => plugin.zonedSchedule(
-              id: 1,
-              title: 'Hoje: 2 atendimentos',
-              body: 'corpo de Hoje: 2 atendimentos',
-              scheduledDate: any(named: 'scheduledDate'),
-              notificationDetails: any(named: 'notificationDetails'),
-              androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-              payload: chaveDoDia(dia),
-            ),
-        () => plugin.zonedSchedule(
-              id: 2,
-              title: 'Cobrar: Ana',
-              body: 'corpo de Cobrar: Ana',
-              scheduledDate: any(named: 'scheduledDate'),
-              notificationDetails: any(named: 'notificationDetails'),
-              androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-              payload: chaveDoDia(dia),
-            ),
-      ]);
+      // primeiro limpa os antigos, depois agenda cada um
+      expect(ordem, ['cancelar', 'agendar:1', 'agendar:2']);
 
-      // a hora agendada é o instante do relógio do aparelho (CT-062)
-      final datas = verify(() => plugin.zonedSchedule(
-            id: any(named: 'id'),
-            title: any(named: 'title'),
-            body: any(named: 'body'),
-            scheduledDate: captureAny(named: 'scheduledDate'),
-            notificationDetails: any(named: 'notificationDetails'),
-            androidScheduleMode: any(named: 'androidScheduleMode'),
-            payload: any(named: 'payload'),
-          )).captured.cast<tz.TZDateTime>();
-      expect(datas.map((d) => d.millisecondsSinceEpoch),
-          [seteHoras.millisecondsSinceEpoch, dezHoras.millisecondsSinceEpoch]);
+      expect(agendados, hasLength(2));
+      for (final (i, esperado) in [
+        (0, ('Hoje: 2 atendimentos', seteHoras)),
+        (1, ('Cobrar: Ana', dezHoras)),
+      ]) {
+        final a = agendados[i];
+        expect(a[#id], i + 1);
+        expect(a[#title], esperado.$1);
+        expect(a[#body], 'corpo de ${esperado.$1}');
+        expect(a[#payload], chaveDoDia(dia)); // o toque abre este dia
+        expect(a[#androidScheduleMode], AndroidScheduleMode.inexactAllowWhileIdle);
+        // a hora agendada é o instante do relógio do aparelho (CT-062)
+        expect((a[#scheduledDate] as tz.TZDateTime).millisecondsSinceEpoch,
+            esperado.$2.millisecondsSinceEpoch);
+      }
     });
 
     test('a mesma lista outra vez não refaz nada', () async {
