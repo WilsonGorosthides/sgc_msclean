@@ -499,6 +499,9 @@ A auditoria registrou cobertura real de 0% — o único teste era o template pad
 * **Testes de widget (telas):** verificar os estados da `HomeScreen` — carregando, lista vazia ("Nenhum cliente encontrado."), lista populada e filtragem ao digitar na busca.
 * **Critérios de aceitação como base:** cada teste rastreia um critério verificável da seção 2 de `requisitos.md` (ex.: campos obrigatórios no cadastro, confirmação antes de excluir).
 * **Guardas de consistência:** além dos testes que rastreiam critérios de aceitação, a suíte tem testes que verificam regras do próprio projeto lendo o código-fonte. O primeiro é `design_system_test`, que falha se alguma tela em `lib/screens/` declarar `Color(0x...)` ou `Colors.*` em vez de usar o tema ou `AppColors` (`design-system.md` §6). O motivo é que regra de estilo sem automação não sobrevive: a revisão humana não pega uma cor literal a mais no meio de um diff grande, e o custo de descobrir tarde é o retrofit de todas as telas de novo.
+* **O que o service manda ao banco (2026-12-15):** `supabase_service_banco_test` usa o `SupabaseClient` de verdade com um cliente HTTP falso por baixo (`package:http/testing.dart`) e confere método, tabela, filtro `id=eq.…`, corpo e cabeçalhos do `upsert` (`resolution=ignore-duplicates`). Não abre rede nem toca em nenhum banco. Antes, update, delete, `marcarConclusao` e o `upsert` da fila eram mockados ou nem testados.
+* **Contrato com o schema:** `contrato_do_banco_test` compara o que o app grava (`toMap`, ids e `criado_em` da fila) e os valores de `periodo`, `unidade`, `peca`, `servico` e `categoria` com o retrato `test/fixtures/esquema_do_banco.json`, sem conexão. **Mudou o schema no painel (§4)? O mesmo PR atualiza o retrato**; sem isso o teste reprova o app, ou passa por um schema que já não existe.
+* **Avisos no Android:** `agendamento_dos_avisos_test` injeta um plugin de notificações falso (`AvisosDoAparelho.comPlugin`) e confere cancelar os antigos, agendar cada aviso com hora, texto e dia, não refazer a mesma lista e não agendar fora do Android.
 * **Meta:** nenhuma feature do MVP é considerada pronta sem teste correspondente; o objetivo é manter a suíte verde no CI (sem testes que falham por estarem desatualizados).
 
 ## 9. Dívidas Técnicas Conhecidas
@@ -573,6 +576,7 @@ A auditoria registrou cobertura real de 0% — o único teste era o template pad
 | 2026-11-19 | 2.34 | Wilson Gorosthides | §5: modo demonstração (`lib/main_demo.dart` e `lib/demo/`), com dados fictícios em memória, para os prints do README sem expor clientes reais (issue #139). |
 | 2026-12-10 | 2.35 | Wilson Gorosthides | Nova §7.1: onde testar sem alterar os dados reais (demonstração, app de teste a implementar, app real sem gravar), com vantagens, desvantagens e opções descartadas; §10: risco do teste manual em dado real. |
 | 2026-12-12 | 2.36 | Wilson Gorosthides | §10: a lista de clientes cortada pelo Max rows passa a mostrar um aviso (#112). |
+| 2026-12-15 | 2.37 | Wilson Gorosthides | §8: testes do que o service manda ao banco (cliente HTTP falso, sem rede), contrato com o schema por retrato versionado e agendamento dos avisos com plugin falso; mudou o schema, o PR atualiza `test/fixtures/esquema_do_banco.json`. |
 
 ## 12. Ambiente de Desenvolvimento
 Os seguintes softwares e configurações são necessários para iniciar o desenvolvimento:

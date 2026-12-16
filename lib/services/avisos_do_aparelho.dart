@@ -57,11 +57,15 @@ const _detalhes = NotificationDetails(
 // bateria, o que basta para um resumo e para o "1 hora antes", e dispensa a
 // permissão de alarme exato.
 class AvisosDoAparelho implements AgendadorDeAvisos {
-  AvisosDoAparelho._();
+  AvisosDoAparelho._() : _plugin = FlutterLocalNotificationsPlugin();
+
+  // Testes: o plugin falso no lugar do do Android.
+  @visibleForTesting
+  AvisosDoAparelho.comPlugin(this._plugin);
 
   static final instancia = AvisosDoAparelho._();
 
-  final _plugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin;
   final _toques = StreamController<DateTime>.broadcast();
   Future<bool>? _pronto;
   Future<void> _fila = Future.value();

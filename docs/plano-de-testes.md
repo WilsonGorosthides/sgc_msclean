@@ -144,6 +144,11 @@ O projeto adota uma pirâmide enxuta, dimensionada ao porte do app:
 ```
 
 - **Unitário e widget — ativos hoje.** Cobrem model, service e os estados da tela.
+  O service é testado em duas camadas sem rede: o pedido que ele monta (cliente
+  HTTP falso por baixo do `SupabaseClient`) e o contrato com o schema (retrato
+  versionado em `test/fixtures/esquema_do_banco.json`). Mock só de chamada não
+  basta: trocar o filtro de um `delete` ou o `ignoreDuplicates` do `upsert` não
+  derrubava teste algum (revisão de 2026-12-15, `arquitetura.md` §8).
 - **`integration_test` (E2E) — Fase 2, documentado, não ativo.** Cobriria o fluxo
   ponta a ponta cadastrar → listar → editar → excluir em app real contra um
   Supabase.
@@ -328,3 +333,4 @@ verificação manual é feita em pilha, antes da instalação do APK.
 | 2026-11-13 | 1.8 | Wilson Gorosthides | Replanejamento do fluxo de entrega: §5.2 passa o gate para o CI (a suíte local do desenvolvedor deixa de ser exigida) e registra os testes manuais em pilha, rodados antes do APK (#23), como dívida assumida; §9 reescreve os passos 4 a 6 (PR, pilha manual, merge com CI verde). |
 | 2026-11-13 | 1.9 | Wilson Gorosthides | §1.2: RF-014 entra na tabela de escopo como "Implementado" (issue #79). |
 | 2026-12-10 | 1.10 | Wilson Gorosthides | §2.1: o teste manual deixa de gravar no banco real; define o ambiente de cada tipo de passo (demonstração, app de teste a implementar, app real sem gravar), com a decisão em `arquitetura.md` §7.1. |
+| 2026-12-15 | 1.11 | Wilson Gorosthides | §2.3: o service passa a ser testado pelo pedido que monta (cliente HTTP falso) e pelo contrato com o schema (retrato versionado), sem rede e sem tocar em banco; teste de mutação como verificação da suíte. |
