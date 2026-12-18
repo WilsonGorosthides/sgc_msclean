@@ -446,6 +446,13 @@ void main() {
         expect(b.pago, isFalse);
       });
 
+      test('trocar o crédito parcelado por outra forma zera as parcelas', () {
+        final a = linha({'forma_pagamento': 'credito', 'parcelas': 3})
+            .copyWith(forma: FormaDePagamento.pix);
+        expect(a.forma, FormaDePagamento.pix);
+        expect(a.parcelas, isNull);
+      });
+
       test('rótulo: Crédito Nx só com mais de uma parcela', () {
         expect(rotuloDaForma(FormaDePagamento.credito, 3), 'Crédito 3x');
         expect(rotuloDaForma(FormaDePagamento.credito, 1), 'Crédito');

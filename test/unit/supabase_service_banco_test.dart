@@ -179,8 +179,16 @@ void main() {
           {'forma_pagamento': null, 'parcelas': null});
     });
 
-    test('desmarcar o pago zera a forma de pagamento', () async {
+    test('desmarcar o pago sem forma manda só o pago', () async {
+      // as colunas da forma podem nem existir ainda no banco real: sem forma
+      // marcada, desmarcar o pago não pode tocar nelas
       await service.marcarConclusao('a1', pago: false);
+
+      expect(banco.pedidos.single.corpo, {'pago': false});
+    });
+
+    test('desmarcar o pago com forma zera forma e parcelas', () async {
+      await service.marcarConclusao('a1', pago: false, limparForma: true);
 
       expect(banco.pedidos.single.corpo,
           {'pago': false, 'forma_pagamento': null, 'parcelas': null});

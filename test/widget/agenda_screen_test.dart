@@ -490,6 +490,9 @@ void main() {
       when(() => service.marcarConclusao(any(),
           feito: any(named: 'feito'),
           pago: any(named: 'pago'))).thenAnswer((_) async {});
+      when(() => service.marcarConclusao(any(),
+          pago: any(named: 'pago'),
+          limparForma: any(named: 'limparForma'))).thenAnswer((_) async {});
     }
 
     testWidgets(
@@ -646,9 +649,58 @@ void main() {
       await tocar(tester, 'pago_a');
       await tester.pumpAndSettle();
 
-      verify(() => service.marcarConclusao('a', pago: false)).called(1);
+      verify(() => service.marcarConclusao('a', pago: false, limparForma: true))
+          .called(1);
       expect(find.byKey(const Key('forma_a')), findsNothing);
       expect(find.byKey(const Key('forma_pix')), findsNothing);
+    });
+
+    testWidgets('desmarcar o pago sem forma não pede para limpar a forma',
+        (tester) async {
+      aceitarForma();
+      await bombear(tester, [marcado('a', '1', pago: true)]);
+
+      await tocar(tester, 'pago_a');
+      await tester.pumpAndSettle();
+
+      verify(() => service.marcarConclusao('a', pago: false)).called(1);
+      verifyNever(() => service.marcarConclusao(any(),
+          pago: any(named: 'pago'), limparForma: true));
+    });
+
+    testWidgets(
+        'a lista mudou com a folha aberta: a forma entra sem desfazer o resto',
+        (tester) async {
+      aceitarForma();
+      final lista = StreamController<List<Atendimento>>();
+      addTearDown(lista.close);
+      when(() => service.getAtendimentosStream())
+          .thenAnswer((_) => lista.stream);
+      await tester.pumpWidget(MaterialApp(
+        home: AgendaScreen(service: service, agora: () => hoje, avisos: avisos),
+      ));
+      Atendimento com(String hora, {bool pago = false}) => Atendimento(
+            id: 'a',
+            data: hoje,
+            periodo: Periodo.manha,
+            hora: hora,
+            clienteId: '1',
+            pago: pago,
+          );
+      lista.add([com('09:00')]);
+      await tester.pump();
+
+      await tocar(tester, 'pago_a');
+      await tester.pumpAndSettle();
+      // com a folha aberta, o atendimento muda por outro caminho (realtime)
+      lista.add([com('10:30', pago: true)]);
+      await tester.pump();
+      await tocar(tester, 'forma_pix');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pix'), findsOneWidget);
+      expect(find.textContaining('10:30'), findsOneWidget);
+      expect(find.textContaining('09:00'), findsNothing);
     });
 
     testWidgets('pago em atendimento aguardando envio só avisa, sem folha',
