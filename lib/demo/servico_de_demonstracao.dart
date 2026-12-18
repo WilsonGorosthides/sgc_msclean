@@ -157,11 +157,15 @@ class ServicoDeDemonstracao extends SupabaseService {
   }
 
   @override
-  Future<void> marcarConclusao(String id, {bool? feito, bool? pago}) async {
+  Future<void> marcarConclusao(String id,
+      {bool? feito, bool? pago, bool limparForma = false}) async {
     final i = _atendimentos.indexWhere((a) => a.id == id);
     if (i >= 0) {
       _atendimentos[i] = _atendimentos[i]
-          .copyWith(feito: feito, pago: pago, limparForma: pago == false);
+          .copyWith(
+              feito: feito,
+              pago: pago,
+              limparForma: limparForma || pago == false);
     }
     _avisar();
   }

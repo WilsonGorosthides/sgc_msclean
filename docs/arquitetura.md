@@ -62,7 +62,7 @@ alter table public.atendimentos
   add column pago  boolean not null default false;
 ```
 
-**Forma de pagamento (RF-014, #145 parte a1).** Duas colunas opcionais, sem `default`: `forma_pagamento` e `parcelas`; nulas valem "não informado", então atendimentos antigos e linhas da fila do aparelho no formato antigo continuam válidas. A forma tem escrita própria (`marcarFormaDePagamento`), como as marcas, e `marcarConclusao(pago: false)` zera as duas colunas: o banco não liga forma a pago, quem garante é a escrita.
+**Forma de pagamento (RF-014, #145 parte a1).** Duas colunas opcionais, sem `default`: `forma_pagamento` e `parcelas`; nulas valem "não informado", então atendimentos antigos e linhas da fila do aparelho no formato antigo continuam válidas. A forma tem escrita própria (`marcarFormaDePagamento`), como as marcas, e `marcarConclusao(pago: false, limparForma: true)` zera as duas colunas quando o atendimento tem forma: o banco não liga forma a pago, quem garante é a escrita. Sem forma, desmarcar o pago manda só `pago`, para o app novo continuar funcionando antes de o SQL ser aplicado.
 
 SQL **ainda não aplicado** (o desenvolvedor roda no painel):
 

@@ -95,7 +95,12 @@ class Atendimento {
         feito: feito ?? this.feito,
         pago: pago ?? this.pago,
         forma: limparForma ? null : (forma ?? this.forma),
-        parcelas: limparForma ? null : (parcelas ?? this.parcelas),
+        // parcelas só existem no crédito: trocar de forma não herda as antigas
+        parcelas: limparForma
+            ? null
+            : (forma != null && forma != FormaDePagamento.credito)
+                ? null
+                : (parcelas ?? this.parcelas),
         pendente: pendente,
       );
 

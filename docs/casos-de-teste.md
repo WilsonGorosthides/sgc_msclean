@@ -1173,7 +1173,7 @@
 
 ### CT-110 — Escolher a forma (e as parcelas) grava e aparece no cartão
 - **Critério:** "O cartão da agenda mostra a forma quando há ("Pix", "Crédito 3x")."
-- **Tipo:** Unitário + Widget · **Situação:** implementado — `agenda_screen_test: escolher Pix grava e aparece no cartão` · `agenda_screen_test: crédito pede as parcelas e o cartão mostra Crédito 3x` · `agenda_screen_test: falha ao gravar a forma mantém o pago, avisa e volta a não informado` · `supabase_service_banco_test: marcarFormaDePagamento grava só forma e parcelas` · `supabase_service_banco_test: forma que não é crédito não manda parcelas` · `supabase_service_banco_test: parcelas fora de 1 a 12 não vão ao banco` · `atendimento_test: forma de pagamento (#145): forma nula, ausente ou desconhecida é "não informado"` · `atendimento_test: forma de pagamento (#145): rótulo: Crédito Nx só com mais de uma parcela` · `contrato_do_banco_test: forma de pagamento: o app e o check do banco são os mesmos conjuntos`
+- **Tipo:** Unitário + Widget · **Situação:** implementado — `agenda_screen_test: escolher Pix grava e aparece no cartão` · `agenda_screen_test: crédito pede as parcelas e o cartão mostra Crédito 3x` · `agenda_screen_test: falha ao gravar a forma mantém o pago, avisa e volta a não informado` · `agenda_screen_test: a lista mudou com a folha aberta: a forma entra sem desfazer o resto` · `atendimento_test: forma de pagamento (#145): trocar o crédito parcelado por outra forma zera as parcelas` · `supabase_service_banco_test: marcarFormaDePagamento grava só forma e parcelas` · `supabase_service_banco_test: forma que não é crédito não manda parcelas` · `supabase_service_banco_test: parcelas fora de 1 a 12 não vão ao banco` · `atendimento_test: forma de pagamento (#145): forma nula, ausente ou desconhecida é "não informado"` · `atendimento_test: forma de pagamento (#145): rótulo: Crédito Nx só com mais de uma parcela` · `contrato_do_banco_test: forma de pagamento: o app e o check do banco são os mesmos conjuntos`
 - **Pré-condições:** um atendimento sem pago; o banco aceita ou recusa a escrita da forma.
 - **Passos:**
   1. Marcar "Pago" e escolher Pix.
@@ -1183,11 +1183,11 @@
 
 ### CT-111 — Desmarcar "Pago" apaga a forma de pagamento
 - **Critério:** "Desmarcar "Pago" apaga a forma (e as parcelas): não existe forma sem pago."
-- **Tipo:** Unitário + Widget · **Situação:** implementado — `supabase_service_banco_test: desmarcar o pago zera a forma de pagamento` · `agenda_screen_test: desmarcar o pago tira o rótulo da forma`
+- **Tipo:** Unitário + Widget · **Situação:** implementado — `supabase_service_banco_test: desmarcar o pago sem forma manda só o pago` · `supabase_service_banco_test: desmarcar o pago com forma zera forma e parcelas` · `agenda_screen_test: desmarcar o pago tira o rótulo da forma`
 - **Pré-condições:** um atendimento pago, com forma Crédito 3x.
 - **Passos:**
   1. Desmarcar "Pago" no cartão.
-- **Resultado esperado:** a escrita do pago leva também forma e parcelas nulas; o rótulo some do cartão.
+- **Resultado esperado:** com forma marcada, a escrita do pago leva também forma e parcelas nulas e o rótulo some do cartão; sem forma, a escrita leva só o pago (as colunas novas não são tocadas, o que importa enquanto o SQL não foi aplicado).
 
 ### CT-112 — Corrigir a forma de pagamento pelo formulário de edição
 - **Critério:** "A forma de pagamento pode ser corrigida depois pelo formulário de edição, inclusive nos atendimentos antigos, que ficam "não informados"."

@@ -143,7 +143,11 @@ class _AgendaScreenState extends State<AgendaScreen> {
     final novo = a.copyWith(feito: feito, pago: pago, limparForma: pago == false);
     _trocar(novo);
     try {
-      await _service.marcarConclusao(a.id!, feito: feito, pago: pago);
+      if (pago == false && a.forma != null) {
+        await _service.marcarConclusao(a.id!, pago: false, limparForma: true);
+      } else {
+        await _service.marcarConclusao(a.id!, feito: feito, pago: pago);
+      }
     } catch (_) {
       if (!mounted) return;
       _trocar(a);
@@ -162,18 +166,30 @@ class _AgendaScreenState extends State<AgendaScreen> {
   Future<void> _perguntarForma(Atendimento a) async {
     final escolha = await mostrarFolhaFormaDePagamento(context);
     if (escolha == null || !mounted) return;
-    _trocar(a.copyWith(forma: escolha.forma, parcelas: escolha.parcelas));
+    // a lista pode ter mudado com a folha aberta: parte do que está na tela
+    // agora, e só a forma entra e sai
+    final atual = _atendimentoNaTela(a.id!);
+    if (atual == null) return;
+    _trocar(atual.copyWith(forma: escolha.forma, parcelas: escolha.parcelas));
     try {
       await _service.marcarFormaDePagamento(a.id!, escolha.forma,
           parcelas: escolha.parcelas);
     } catch (_) {
       if (!mounted) return;
-      _trocar(a);
+      final depois = _atendimentoNaTela(a.id!);
+      if (depois != null) _trocar(depois.copyWith(limparForma: true));
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
             content: Text('Não foi possível salvar a forma de pagamento.')),
       );
     }
+  }
+
+  Atendimento? _atendimentoNaTela(String id) {
+    for (final x in _atendimentos ?? const <Atendimento>[]) {
+      if (x.id == id) return x;
+    }
+    return null;
   }
 
   // Item só no aparelho (RNF-007): editar ou marcar espera o envio.
