@@ -566,9 +566,6 @@ void main() {
           parcelas: any(named: 'parcelas'))).thenAnswer((_) async {});
     }
 
-    Finder rotuloDaForma(String id) => find.descendant(
-        of: find.byKey(Key('forma_$id')), matching: find.byType(Text));
-
     testWidgets('marcar o pago grava só o pago e abre a folha de forma',
         (tester) async {
       aceitarForma();
@@ -610,7 +607,7 @@ void main() {
 
       verify(() => service.marcarFormaDePagamento(
           'a', FormaDePagamento.pix, parcelas: null)).called(1);
-      expect(rotuloDaForma('a'), findsOneWidget);
+      expect(find.byKey(const Key('forma_a')), findsOneWidget);
       expect(find.text('Pix'), findsOneWidget);
     });
 

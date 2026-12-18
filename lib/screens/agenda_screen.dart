@@ -13,6 +13,7 @@ import '../theme/app_typography.dart';
 import '../utils/agenda.dart';
 import '../utils/avisos.dart';
 import 'atendimento_form_screen.dart';
+import 'folha_forma_de_pagamento.dart';
 import 'home_screen.dart';
 import 'sem_conexao.dart';
 import 'tabela_de_precos_screen.dart';
@@ -138,7 +139,8 @@ class _AgendaScreenState extends State<AgendaScreen> {
   // hora e a gravação segue em paralelo; se falhar, a marca volta e avisa.
   Future<void> _marcar(Atendimento a, {bool? feito, bool? pago}) async {
     if (a.pendente) return _avisarPendente();
-    final novo = a.copyWith(feito: feito, pago: pago);
+    // desmarcar o pago apaga a forma de pagamento (#145)
+    final novo = a.copyWith(feito: feito, pago: pago, limparForma: pago == false);
     _trocar(novo);
     try {
       await _service.marcarConclusao(a.id!, feito: feito, pago: pago);
@@ -148,6 +150,28 @@ class _AgendaScreenState extends State<AgendaScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
             content: Text('Não foi possível marcar. Tente novamente.')),
+      );
+      return;
+    }
+    if (pago == true && mounted) await _perguntarForma(novo);
+  }
+
+  // Depois do "Pago", a folha "Como pagou?" (RF-014, #145): dispensável, e a
+  // forma é uma segunda escrita — se falhar, o pago fica e a forma volta a
+  // "não informada".
+  Future<void> _perguntarForma(Atendimento a) async {
+    final escolha = await mostrarFolhaFormaDePagamento(context);
+    if (escolha == null || !mounted) return;
+    _trocar(a.copyWith(forma: escolha.forma, parcelas: escolha.parcelas));
+    try {
+      await _service.marcarFormaDePagamento(a.id!, escolha.forma,
+          parcelas: escolha.parcelas);
+    } catch (_) {
+      if (!mounted) return;
+      _trocar(a);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Não foi possível salvar a forma de pagamento.')),
       );
     }
   }
@@ -847,6 +871,16 @@ class _CartaoAtendimento extends StatelessWidget {
                           marcada: a.pago,
                           aoTocar: aoMarcarPago,
                         ),
+                        if (rotuloDaForma(a.forma, a.parcelas)
+                            case final forma?) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            forma,
+                            key: Key('forma_${a.id}'),
+                            style: textos.labelSmall
+                                ?.copyWith(color: AppColors.tintaFraca),
+                          ),
+                        ],
                         const Spacer(),
                         if (a.pendente)
                           SeloAguardandoEnvio(key: Key('pendente_${a.id}')),
