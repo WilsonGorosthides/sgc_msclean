@@ -109,6 +109,10 @@ RF-005 que ficam para o RF-013 (valor calculado) e para o RNF-006
 | RF-014 | Um atendimento é considerado **concluído** somente quando **os dois** estão marcados. | CT-050 — `atendimento_test: concluído só com os dois marcados` · `agenda_screen_test: cartão distingue nada marcado, um dos dois e concluído` |
 | RF-014 | A agenda distingue visualmente três situações: nada marcado, um dos dois marcado, e concluído. | CT-051 — `agenda_screen_test: cartão distingue nada marcado, um dos dois e concluído` |
 | RF-014 | Marcar ou desmarcar não exige abrir o formulário de edição do atendimento. | CT-052 — `agenda_screen_test: marcar serviço feito não abre o formulário e não marca o pago` · `agenda_screen_test: falha ao marcar desfaz a marca e avisa` |
+| RF-014 | **Forma de pagamento (#145, parte a1).** Ao marcar "Pago", o app oferece, **sem bloquear**, a forma de pagamento: Pix, dinheiro, débito ou crédito (com parcelas de 1x a 12x). Dispensar a oferta mantém o pago, com a forma "não informada". | CT-109 — a implementar |
+| RF-014 | O cartão da agenda mostra a forma quando há ("Pix", "Crédito 3x"). | CT-110 — a implementar |
+| RF-014 | **Desmarcar "Pago" apaga a forma** (e as parcelas): não existe forma sem pago. | CT-111 — a implementar |
+| RF-014 | A forma de pagamento pode ser **corrigida depois** pelo formulário de edição, inclusive nos atendimentos antigos. | CT-112 — a implementar |
 | RF-015 | Às **19h** da véspera de um dia com atendimentos, o celular avisa quantos são no dia seguinte, por período, com os nomes dos clientes. | CT-060 — `avisos_test: resumo da véspera às 19h com os períodos e os nomes` · `avisos_test: um atendimento só usa o singular e omite o período vazio` |
 | RF-015 | Às **7h** de um dia com atendimentos, o celular avisa quantos são hoje, por período, com os nomes dos clientes. | CT-061 — `avisos_test: resumo do dia às 7h` |
 | RF-015 | Um atendimento **com hora** gera um aviso **1 hora antes**, com o cliente, a hora e o local. | CT-062 — `avisos_test: aviso 1 hora antes só para atendimento com hora` · `avisos_do_aparelho_test: o aviso é agendado no mesmo instante, qualquer que seja o fuso` |
@@ -199,3 +203,4 @@ descoberto.
 | 2026-11-19 | 1.56 | Wilson Gorosthides | RF-005: item avulso pelo nome no resumo ↔ CT-106 (issue #141). |
 | 2026-11-19 | 1.57 | Wilson Gorosthides | RF-011: resumo do histórico no atendimento ↔ CT-107 (issue #129). |
 | 2026-12-12 | 1.58 | Wilson Gorosthides | RF-009: mapa no cartão do atendimento ↔ CT-108 (issue #88). |
+| 2026-12-18 | 1.59 | Wilson Gorosthides | RF-014: forma de pagamento no atendimento ↔ CT-109 a CT-112, "a implementar" (issue #145, parte a1). |

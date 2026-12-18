@@ -1161,6 +1161,43 @@
   formulário; se a gravação falha, a marca volta ao estado anterior e um aviso é
   exibido.
 
+### CT-109 — Marcar "Pago" oferece a forma de pagamento e dispensar mantém o pago
+- **Critério:** "Ao marcar "Pago", o app oferece, **sem bloquear**, a forma de pagamento: Pix, dinheiro, débito ou crédito (com parcelas de 1x a 12x). Dispensar a oferta mantém o pago, com a forma "não informada"; marcar continua sendo um toque."
+- **Tipo:** Widget · **Situação:** a implementar
+- **Pré-condições:** um atendimento sem pago no dia, e outro ainda só no aparelho (na fila).
+- **Passos:**
+  1. Tocar em "Pago" no primeiro.
+  2. Tocar em "Agora não".
+  3. Tocar em "Pago" no atendimento que está na fila.
+- **Resultado esperado:** o pago é gravado só com a marca e a folha "Como pagou?" abre; ao dispensar, o pago fica marcado, nada é gravado de forma e o cartão não mostra forma. No atendimento da fila só aparece o aviso de sempre, sem folha.
+
+### CT-110 — Escolher a forma (e as parcelas) grava e aparece no cartão
+- **Critério:** "O cartão da agenda mostra a forma quando há ("Pix", "Crédito 3x")."
+- **Tipo:** Unitário + Widget · **Situação:** a implementar
+- **Pré-condições:** um atendimento sem pago; o banco aceita ou recusa a escrita da forma.
+- **Passos:**
+  1. Marcar "Pago" e escolher Pix.
+  2. Em outro, escolher Crédito, subir as parcelas até 3x e confirmar.
+  3. Repetir com a gravação da forma falhando.
+- **Resultado esperado:** Pix grava só `forma_pagamento` e mostra "Pix"; Crédito 3x grava forma e `parcelas: 3` e mostra "Crédito 3x"; forma que não é crédito nunca leva parcelas, e parcelas fora de 1 a 12 não são enviadas. Se a escrita falha, o pago continua marcado, aparece o aviso e a forma volta a "não informada". A leitura de uma linha sem forma, ou com forma desconhecida, não quebra.
+
+### CT-111 — Desmarcar "Pago" apaga a forma de pagamento
+- **Critério:** "Desmarcar "Pago" apaga a forma (e as parcelas): não existe forma sem pago."
+- **Tipo:** Unitário + Widget · **Situação:** a implementar
+- **Pré-condições:** um atendimento pago, com forma Crédito 3x.
+- **Passos:**
+  1. Desmarcar "Pago" no cartão.
+- **Resultado esperado:** a escrita do pago leva também forma e parcelas nulas; o rótulo some do cartão.
+
+### CT-112 — Corrigir a forma de pagamento pelo formulário de edição
+- **Critério:** "A forma de pagamento pode ser corrigida depois pelo formulário de edição, inclusive nos atendimentos antigos, que ficam "não informados"."
+- **Tipo:** Widget · **Situação:** a implementar
+- **Pré-condições:** um atendimento pago com forma Pix e outro sem pago.
+- **Passos:**
+  1. Abrir o primeiro para edição, trocar para Dinheiro e salvar.
+  2. Abrir o segundo para edição.
+- **Resultado esperado:** o campo "Forma de pagamento" mostra a atual e a troca é gravada; no atendimento sem pago o campo não aparece.
+
 ## RF-015 — Avisos no Celular
 
 A regra de quais avisos existem e quando é a função pura `planejarAvisos`
@@ -1409,3 +1446,4 @@ falso, que pode estar "fora do ar", e um armazenamento em memória no lugar do
 | 2026-11-19 | 1.53 | Wilson Gorosthides | CT-107 (issue #129): resumo do histórico no atendimento, sob o cliente escolhido. |
 | 2026-12-12 | 1.54 | Wilson Gorosthides | CT-108 (issue #88): ícone de mapa no cartão do atendimento abre o Local no Google Maps; implementado. |
 | 2026-11-17 | 1.36 | Wilson Gorosthides | CT-055 ganha o teste da linha repetida pelo banco (bug #128: atendimento em dobro na agenda). |
+| 2026-12-18 | 1.55 | Wilson Gorosthides | CT-109 a CT-112 (issue #145, parte a1): oferta da forma de pagamento ao marcar o pago, escolha com parcelas e rótulo no cartão, forma apagada ao desmarcar e correção pelo formulário. Todos "a implementar". |

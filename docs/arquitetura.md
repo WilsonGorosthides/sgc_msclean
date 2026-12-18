@@ -49,6 +49,8 @@ A tabela é lida via stream ordenada por `nome`. O mapeamento jsonb ⇄ objeto v
     -   `pecas` (**jsonb**, lista — cada peça é `{ "tipo", "quantidade", "largura", "comprimento", "servicos" }`, mesmo molde do `endereco`; o mapeamento vive no value object `Peca`, `lib/models/peca.dart`. `servicos` (RF-013, #124) é a lista dos serviços da tabela escolhidos na peça, cada um `{ "nome", "unidade", "valor" }` **copiado da tabela no registro**: mudar a tabela depois não muda o atendimento. Chave ausente = peça sem serviço. Desde a #134 a peça leva também `variante` e `retratil` quando existem, e cada serviço a chave `servico` (`higienizar`/`impermeabilizar`); um serviço gravado antes, sem a chave, é reconhecido pelo começo do nome. Serviço com o preço ajustado só no registro (CT-102) leva ainda `ajustado: true`, `valor_tabela` (o preço da tabela copiado) e, se ela der, `justificativa`; `valor` é o ajustado. O grupo do serviço (#134) vai na chave `categoria` só quando não é mão de obra (`produto` ou `imprevisto`): sem a chave, inclusive nos registros de antes e no deslocamento, é mão de obra. O produto que veio com um serviço leva também a chave `servico` dele)
     -   `valor` (numeric, opcional — valor combinado)
     -   `criado_em` (timestamptz, `default now()` — desempata os atendimentos sem hora: ficam na ordem em que foram registrados)
+    -   `forma_pagamento` (text, opcional — `'pix'`, `'dinheiro'`, `'debito'` ou `'credito'`, com `check`; nulo é "não informado", #145)
+    -   `parcelas` (integer, opcional — de 1 a 12, só com `'credito'`, #145)
 
 A tabela é lida via stream ordenada por `data`; o agrupamento por período, a contagem por dia e a ordem dentro do período são calculados no app (`lib/utils/agenda.dart`), porque a stream já traz todos os atendimentos em memória — mesmo raciocínio da busca client-side (§7). O campo de observação (RF-005) entra por `alter table` na sua entrega. A escrita (RF-005, #77) usa `insert` e `update` pela chave primária, com o mapa de `Atendimento.toMap()`; não exigiu mudança de schema.
 
@@ -58,6 +60,20 @@ A tabela é lida via stream ordenada por `data`; o agrupamento por período, a c
 alter table public.atendimentos
   add column feito boolean not null default false,
   add column pago  boolean not null default false;
+```
+
+**Forma de pagamento (RF-014, #145 parte a1).** Duas colunas opcionais, sem `default`: `forma_pagamento` e `parcelas`; nulas valem "não informado", então atendimentos antigos e linhas da fila do aparelho no formato antigo continuam válidas. A forma tem escrita própria (`marcarFormaDePagamento`), como as marcas, e `marcarConclusao(pago: false)` zera as duas colunas: o banco não liga forma a pago, quem garante é a escrita.
+
+SQL **ainda não aplicado** (o desenvolvedor roda no painel):
+
+```sql
+alter table public.atendimentos
+  add column forma_pagamento text
+    check (forma_pagamento in ('pix','dinheiro','debito','credito')),
+  add column parcelas integer
+    check (parcelas between 1 and 12),
+  add constraint parcelas_so_no_credito
+    check (parcelas is null or forma_pagamento = 'credito');
 ```
 
 **Anotar sem internet (RNF-007, issue #94) sem mudança de schema.** O id de um atendimento novo e o de um cliente provisório passam a ser gerados **no app** (uuid v4), e o `criado_em` do atendimento vai do aparelho (a hora em que foi anotado, não a do envio). As colunas mantêm os `default`; o app só os preenche. O envio é `upsert(..., onConflict: 'id', ignoreDuplicates: true)` — `insert ... on conflict do nothing`: reenviar um item que o banco já gravou (resposta perdida no caminho) não duplica nem sobrescreve. A política `mvp_acesso_total_anon` já cobre o comando.
@@ -490,6 +506,15 @@ Em texto: a **AgendaScreen** é a tela inicial e consome as duas streams do **se
 
 **Quando rever.** Se o projeto passar a ter migrations versionadas ou teste de ponta a ponta no CI, o Supabase local volta à mesa. Se o plano passar a pago, as branches de banco também.
 
+### 7.2 Forma de pagamento: quando perguntar
+
+**Decisão (2026-12-18, #145).** Tocar em "Pago" continua marcando com um toque; logo depois abre uma folha "Como pagou?" que se pode dispensar (dispensada = "não informado"), e o formulário de edição tem o mesmo campo, para corrigir e para os antigos.
+
+| Opção | Motivo de ficar de fora |
+|---|---|
+| Folha obrigatória ao tocar em "Pago" | Todo "Pago" viraria dois toques e ela é quem marca, no meio do dia (RNF-006, RF-014) |
+| Só um campo no formulário de edição | Ninguém abre o formulário só para isso: o dado nasceria quase sempre vazio |
+
 ## 8. Estratégia de Testes
 A auditoria registrou cobertura real de 0% — o único teste era o template padrão do Flutter, que falha porque procura widgets inexistentes neste app. A estratégia a partir daqui:
 
@@ -577,6 +602,7 @@ A auditoria registrou cobertura real de 0% — o único teste era o template pad
 | 2026-12-10 | 2.35 | Wilson Gorosthides | Nova §7.1: onde testar sem alterar os dados reais (demonstração, app de teste a implementar, app real sem gravar), com vantagens, desvantagens e opções descartadas; §10: risco do teste manual em dado real. |
 | 2026-12-12 | 2.36 | Wilson Gorosthides | §10: a lista de clientes cortada pelo Max rows passa a mostrar um aviso (#112). |
 | 2026-12-15 | 2.37 | Wilson Gorosthides | §8: testes do que o service manda ao banco (cliente HTTP falso, sem rede), contrato com o schema por retrato versionado e agendamento dos avisos com plugin falso; mudou o schema, o PR atualiza `test/fixtures/esquema_do_banco.json`. |
+| 2026-12-18 | 2.38 | Wilson Gorosthides | §4: colunas `forma_pagamento` e `parcelas` de `atendimentos` (forma de pagamento, #145 parte a1) e SQL ainda não aplicado; §7.2: quando perguntar a forma (marca na hora e folha dispensável). |
 
 ## 12. Ambiente de Desenvolvimento
 Os seguintes softwares e configurações são necessários para iniciar o desenvolvimento:
