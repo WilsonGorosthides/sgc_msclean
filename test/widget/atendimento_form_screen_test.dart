@@ -35,6 +35,7 @@ void main() {
       periodo: Periodo.manha,
       clienteId: '',
     ));
+    registerFallbackValue(FormaDePagamento.pix);
     registerFallbackValue(
         const ItemDePreco(nome: '', unidade: UnidadeDeCobranca.peca));
   });
@@ -629,6 +630,73 @@ void main() {
           ['Higienização sofá 3 lugares', 'Remoção de odor']);
       expect(gravado.pecas.single.servicos.first.valor, 180);
     });
+  });
+  // ---- RF-014: forma de pagamento no formulário de edição (#145, CT-112) ----
+
+  Atendimento pagoComPix() => Atendimento(
+        id: 'a',
+        data: dia,
+        periodo: Periodo.manha,
+        clienteId: '1',
+        pago: true,
+        forma: FormaDePagamento.pix,
+      );
+
+  testWidgets('atendimento pago mostra a forma e troca por Dinheiro ao salvar',
+      (tester) async {
+    when(() => service.updateAtendimento(any())).thenAnswer((_) async {});
+    when(() => service.marcarFormaDePagamento(any(), any(),
+        parcelas: any(named: 'parcelas'))).thenAnswer((_) async {});
+    await bombear(tester, atendimento: pagoComPix());
+
+    expect(find.byKey(const Key('campo_forma_pagamento')), findsOneWidget);
+    expect(find.text('Pix'), findsOneWidget);
+
+    await tocar(tester, 'campo_forma_pagamento');
+    await tester.pumpAndSettle();
+    await tocar(tester, 'forma_dinheiro');
+    await tester.pumpAndSettle();
+    expect(find.text('Dinheiro'), findsOneWidget);
+
+    await tocar(tester, 'botao_salvar');
+    await tester.pumpAndSettle();
+
+    verify(() => service.updateAtendimento(any())).called(1);
+    verify(() => service.marcarFormaDePagamento(
+        'a', FormaDePagamento.dinheiro, parcelas: null)).called(1);
+  });
+
+  testWidgets('forma que não mudou não é gravada de novo', (tester) async {
+    when(() => service.updateAtendimento(any())).thenAnswer((_) async {});
+    await bombear(tester, atendimento: pagoComPix());
+
+    await tocar(tester, 'botao_salvar');
+    await tester.pumpAndSettle();
+
+    verify(() => service.updateAtendimento(any())).called(1);
+    verifyNever(() => service.marcarFormaDePagamento(any(), any(),
+        parcelas: any(named: 'parcelas')));
+  });
+
+  testWidgets('atendimento sem pago não mostra o campo de forma',
+      (tester) async {
+    await bombear(
+      tester,
+      atendimento: Atendimento(
+        id: 'a',
+        data: dia,
+        periodo: Periodo.manha,
+        clienteId: '1',
+      ),
+    );
+
+    expect(find.byKey(const Key('campo_forma_pagamento')), findsNothing);
+  });
+
+  testWidgets('registro novo não mostra o campo de forma', (tester) async {
+    await bombear(tester);
+
+    expect(find.byKey(const Key('campo_forma_pagamento')), findsNothing);
   });
 }
 
