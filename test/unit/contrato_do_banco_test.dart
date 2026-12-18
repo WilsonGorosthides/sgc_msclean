@@ -116,5 +116,15 @@ void main() {
           precos['categoria']!.valores!.toSet(),
           reason: 'categoria');
     });
+
+    test('forma de pagamento: o app e o check do banco são os mesmos conjuntos',
+        () {
+      expect(atendimentos.containsKey('forma_pagamento'), isTrue);
+      expect(atendimentos.containsKey('parcelas'), isTrue);
+      expect(atendimentos['forma_pagamento']!.aceitaNulo, isTrue);
+      expect(atendimentos['parcelas']!.aceitaNulo, isTrue);
+      expect(FormaDePagamento.values.map((f) => f.name).toSet(),
+          atendimentos['forma_pagamento']!.valores!.toSet());
+    });
   });
 }
