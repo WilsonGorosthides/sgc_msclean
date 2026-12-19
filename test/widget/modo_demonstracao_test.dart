@@ -72,6 +72,29 @@ void main() {
       expect(servico.conectado.value, isTrue);
     });
 
+    test('salvar a edição não apaga feito, pago nem a forma', () async {
+      // como no banco: o formulário não manda as marcas (toMap)
+      final servico = ServicoDeDemonstracao(hoje: hoje);
+      final a = (await servico.getAtendimentosStream().first).first;
+      await servico.marcarConclusao(a.id!, feito: true, pago: true);
+      await servico.marcarFormaDePagamento(a.id!, FormaDePagamento.credito,
+          parcelas: 3);
+
+      await servico.updateAtendimento(Atendimento(
+          id: a.id,
+          data: a.data,
+          periodo: a.periodo,
+          hora: '10:30',
+          clienteId: a.clienteId));
+
+      final depois = (await servico.getAtendimentosStream().first)
+          .firstWhere((x) => x.id == a.id);
+      expect(depois.hora, '10:30');
+      expect(depois.concluido, isTrue);
+      expect(depois.forma, FormaDePagamento.credito);
+      expect(depois.parcelas, 3);
+    });
+
     testWidgets('abre a agenda com os clientes fictícios, sem o banco',
         (tester) async {
       tester.view.physicalSize = const Size(1200, 2400);

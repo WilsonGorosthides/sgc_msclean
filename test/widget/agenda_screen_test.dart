@@ -632,6 +632,28 @@ void main() {
       expect(find.text('Crédito 3x'), findsOneWidget);
     });
 
+    testWidgets('a forma fica na linha do valor, sem disputar com Concluído',
+        (tester) async {
+      await bombear(tester, [
+        Atendimento(
+          id: 'a',
+          data: hoje,
+          periodo: Periodo.manha,
+          clienteId: '1',
+          valor: 250,
+          feito: true,
+          pago: true,
+          forma: FormaDePagamento.credito,
+          parcelas: 12,
+        ),
+      ]);
+
+      final forma = tester.getRect(find.byKey(const Key('forma_a')));
+      final pago = tester.getRect(find.byKey(const Key('pago_a')));
+      expect(forma.bottom, lessThanOrEqualTo(pago.top));
+      expect(find.byKey(const Key('concluido_a')), findsOneWidget);
+    });
+
     testWidgets('desmarcar o pago tira o rótulo da forma', (tester) async {
       aceitarForma();
       await bombear(tester, [
