@@ -860,15 +860,32 @@ class _CartaoAtendimento extends StatelessWidget {
                     if (a.pecas.isNotEmpty)
                       Text(a.pecas.map((p) => p.resumo).join(' · '),
                           style: apoio),
-                    if (a.valor != null)
+                    if (a.valor != null || a.forma != null)
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.xs),
-                        child: Text(
-                          valorEmReais(a.valor!),
-                          style: textos.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontFeatures: AppTypography.digitosTabulares,
-                          ),
+                        // a forma fica junto do valor: na linha das marcas,
+                        // "Concluído" não cabia ao lado dela
+                        child: Wrap(
+                          spacing: AppSpacing.sm,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (a.valor != null)
+                              Text(
+                                valorEmReais(a.valor!),
+                                style: textos.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: AppTypography.digitosTabulares,
+                                ),
+                              ),
+                            if (rotuloDaForma(a.forma, a.parcelas)
+                                case final forma?)
+                              Text(
+                                forma,
+                                key: Key('forma_${a.id}'),
+                                style: textos.labelSmall
+                                    ?.copyWith(color: AppColors.tintaFraca),
+                              ),
+                          ],
                         ),
                       ),
                     const SizedBox(height: AppSpacing.sm),
@@ -887,16 +904,6 @@ class _CartaoAtendimento extends StatelessWidget {
                           marcada: a.pago,
                           aoTocar: aoMarcarPago,
                         ),
-                        if (rotuloDaForma(a.forma, a.parcelas)
-                            case final forma?) ...[
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            forma,
-                            key: Key('forma_${a.id}'),
-                            style: textos.labelSmall
-                                ?.copyWith(color: AppColors.tintaFraca),
-                          ),
-                        ],
                         const Spacer(),
                         if (a.pendente)
                           SeloAguardandoEnvio(key: Key('pendente_${a.id}')),

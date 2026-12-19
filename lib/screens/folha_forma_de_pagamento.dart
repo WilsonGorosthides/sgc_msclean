@@ -62,6 +62,9 @@ class _FolhaState extends State<_Folha> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // sem isto a folha encolhe até a largura das opções e alarga
+            // quando as parcelas aparecem
+            const SizedBox(width: double.infinity),
             Text('Como pagou?', style: textos.titleMedium),
             const SizedBox(height: AppSpacing.md),
             Wrap(

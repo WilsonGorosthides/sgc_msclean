@@ -133,6 +133,8 @@ class ServicoDeDemonstracao extends SupabaseService {
     criadoEm: a.criadoEm ?? DateTime.now(),
     feito: a.feito,
     pago: a.pago,
+    forma: a.forma,
+    parcelas: a.parcelas,
   );
 
   @override
@@ -146,7 +148,26 @@ class ServicoDeDemonstracao extends SupabaseService {
   @override
   Future<void> updateAtendimento(Atendimento atendimento) async {
     final i = _atendimentos.indexWhere((a) => a.id == atendimento.id);
-    if (i >= 0) _atendimentos[i] = atendimento;
+    if (i >= 0) {
+      // como no banco: o formulário não grava as marcas nem a forma, que têm
+      // escrita própria, e salvar a edição não pode apagá-las
+      final antes = _atendimentos[i];
+      _atendimentos[i] = Atendimento(
+        id: antes.id,
+        data: atendimento.data,
+        periodo: atendimento.periodo,
+        hora: atendimento.hora,
+        clienteId: atendimento.clienteId,
+        local: atendimento.local,
+        pecas: atendimento.pecas,
+        valor: atendimento.valor,
+        criadoEm: antes.criadoEm,
+        feito: antes.feito,
+        pago: antes.pago,
+        forma: antes.forma,
+        parcelas: antes.parcelas,
+      );
+    }
     _avisar();
   }
 
