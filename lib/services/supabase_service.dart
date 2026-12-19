@@ -123,10 +123,32 @@ class SupabaseService {
 
   // Marca ou desmarca "serviço feito" e "cliente pagou" (RF-014). Grava só a
   // coluna pedida: os dois estados são independentes.
-  Future<void> marcarConclusao(String id, {bool? feito, bool? pago}) async {
+  // `limparForma` (#145) zera também a forma de pagamento: não existe forma
+  // sem pago, e o banco não liga uma coisa à outra. Só quem tem forma marcada
+  // pede isso, para desmarcar o pago nunca tocar nas colunas novas enquanto
+  // o SQL delas não tiver sido aplicado.
+  Future<void> marcarConclusao(String id,
+      {bool? feito, bool? pago, bool limparForma = false}) async {
     await _supabase.from('atendimentos').update({
       if (feito != null) 'feito': feito,
       if (pago != null) 'pago': pago,
+      if (limparForma) ...{'forma_pagamento': null, 'parcelas': null},
+    }).eq('id', id);
+  }
+
+  // Forma de pagamento do atendimento (RF-014, #145). Só o crédito leva
+  // parcelas, e só de 1 a 12 (o `check` do banco); nula = "não informado".
+  Future<void> marcarFormaDePagamento(String id, FormaDePagamento? forma,
+      {int? parcelas}) async {
+    final parcelasValidas = forma == FormaDePagamento.credito &&
+            parcelas != null &&
+            parcelas >= 1 &&
+            parcelas <= 12
+        ? parcelas
+        : null;
+    await _supabase.from('atendimentos').update({
+      'forma_pagamento': forma?.name,
+      'parcelas': parcelasValidas,
     }).eq('id', id);
   }
 

@@ -181,7 +181,7 @@ O sistema deve exibir os atendimentos organizados por dia, abrir nessa visão, e
   - Tocar em um dia, na semana ou no mês, seleciona esse dia e exibe os seus atendimentos.
   - O **dia de hoje** é identificável na semana e no mês, e um atalho volta a hoje a partir de qualquer data.
   - A lista de clientes (RF-003) continua acessível, deixando de ser a tela inicial.
-* **Fora do escopo:** semana e mês são alcances de **navegação e de carga** (quantos atendimentos há em cada dia). Não exibem totais de valor por período — a proprietária declarou não fazer controle financeiro (ver a nota de prioridade do RF-006).
+* **Fora do escopo:** semana e mês são alcances de **navegação e de carga** (quantos atendimentos há em cada dia). Não exibem totais de valor por período — a proprietária declarou não fazer controle financeiro (ver a nota de prioridade do RF-006); o faturamento do mês (#145, partes b e c) é uma tela à parte, ainda a decidir com ela.
 
 #### RF-011 - Consultar o Histórico de um Cliente
 O sistema deve permitir consultar, para um cliente, **quanto foi cobrado** e **quando foi a última visita**.
@@ -283,6 +283,10 @@ Um atendimento tem dois estados independentes: **serviço feito** e **cliente pa
   - Um atendimento é considerado **concluído** somente quando **os dois** estão marcados.
   - A agenda distingue visualmente três situações: nada marcado, um dos dois marcado, e concluído.
   - Marcar ou desmarcar não exige abrir o formulário de edição do atendimento.
+  - **Forma de pagamento (#145, parte a1).** Ao marcar "Pago", o app oferece, **sem bloquear**, a forma de pagamento: Pix, dinheiro, débito ou crédito (com parcelas de 1x a 12x). Dispensar a oferta mantém o pago, com a forma "não informada"; marcar continua sendo um toque.
+  - A forma de pagamento pode ser **corrigida depois** pelo formulário de edição, inclusive nos atendimentos antigos, que ficam "não informados".
+  - **Desmarcar "Pago" apaga a forma** (e as parcelas): não existe forma sem pago.
+  - O cartão da agenda mostra a forma quando há ("Pix", "Crédito 3x").
 
 #### RF-015 - Avisos no Celular
 O celular avisa a proprietária da agenda, sem ela precisar abrir o app.
@@ -311,7 +315,10 @@ Para cada cliente, o usuário deve poder adicionar um registro de pagamento.
   fazer controle financeiro — tem noção do ganho líquido, sem exatidão, e **não pediu
   relatório**. Como o RF-005 já registra o valor por atendimento, o total por período
   passa a ser derivável sem esforço adicional. Este RF permanece especificado e **não
-  priorizado** até que a necessidade apareça no uso.
+  priorizado** até que a necessidade apareça no uso. **Atualização (2026-12-18, #145):**
+  o **método** de pagamento passa a ser registrado no próprio atendimento (RF-014),
+  sem ser pedido pelo cliente: é só um rótulo no "Pago". O histórico de pagamentos
+  por cliente, o líquido e os relatórios seguem não priorizados.
 
 #### RF-007 - Autenticação de Usuário Único
 O sistema deve ter um mecanismo de login para o único usuário (a proprietária da empresa).
@@ -435,3 +442,4 @@ O sistema deve ter um mecanismo de login para o único usuário (a proprietária
 | 2026-11-19 | 3.19 | Wilson Gorosthides | RF-005: no resumo das peças, o item do quadro Outros aparece pelo nome (deslocamento, avulso), e não como "outro" (issue #141, achado nos prints do modo demonstração). |
 | 2026-11-19 | 3.20 | Wilson Gorosthides | RF-011: resumo do histórico no atendimento, sob o cliente escolhido (issue #129, achado do teste manual do #81). |
 | 2026-12-12 | 3.21 | Wilson Gorosthides | RF-009: ícone de mapa no cartão do atendimento da agenda abre o Local no Google Maps (issue #88). |
+| 2026-12-18 | 3.22 | Wilson Gorosthides | RF-014 ganha a forma de pagamento (#145, parte a1): oferta sem bloquear ao marcar o pago, correção pelo formulário, apagada ao desmarcar e rótulo no cartão; notas do RF-006 e do RF-010 revistas (o método é registrado; totais por período seguem fora). |

@@ -405,5 +405,63 @@ void main() {
         expect(Peca.ehMedido(t), isFalse, reason: t);
       }
     });
+
+    group('forma de pagamento (#145):', () {
+      Atendimento linha(Map<String, dynamic> extra) => Atendimento.fromMap({
+            'id': 'a',
+            'data': '2026-12-18',
+            'periodo': 'manha',
+            'cliente_id': 'c1',
+            ...extra,
+          });
+
+      test('lê forma e parcelas da linha do banco', () {
+        final a = linha({'forma_pagamento': 'credito', 'parcelas': 3});
+        expect(a.forma, FormaDePagamento.credito);
+        expect(a.parcelas, 3);
+      });
+
+      test('forma nula, ausente ou desconhecida é "não informado"', () {
+        expect(linha({}).forma, isNull);
+        expect(linha({'forma_pagamento': null, 'parcelas': null}).forma,
+            isNull);
+        expect(linha({'forma_pagamento': 'cheque'}).forma, isNull);
+        expect(linha({'forma_pagamento': 'credito'}).parcelas, isNull);
+      });
+
+      test('toMap não leva forma nem parcelas', () {
+        final mapa = linha({'forma_pagamento': 'pix'}).toMap();
+        expect(mapa.containsKey('forma_pagamento'), isFalse);
+        expect(mapa.containsKey('parcelas'), isFalse);
+      });
+
+      test('copyWith troca a forma e limparForma apaga forma e parcelas', () {
+        final a = linha({}).copyWith(
+            forma: FormaDePagamento.credito, parcelas: 2, pago: true);
+        expect(a.forma, FormaDePagamento.credito);
+        expect(a.parcelas, 2);
+        final b = a.copyWith(pago: false, limparForma: true);
+        expect(b.forma, isNull);
+        expect(b.parcelas, isNull);
+        expect(b.pago, isFalse);
+      });
+
+      test('trocar o crédito parcelado por outra forma zera as parcelas', () {
+        final a = linha({'forma_pagamento': 'credito', 'parcelas': 3})
+            .copyWith(forma: FormaDePagamento.pix);
+        expect(a.forma, FormaDePagamento.pix);
+        expect(a.parcelas, isNull);
+      });
+
+      test('rótulo: Crédito Nx só com mais de uma parcela', () {
+        expect(rotuloDaForma(FormaDePagamento.credito, 3), 'Crédito 3x');
+        expect(rotuloDaForma(FormaDePagamento.credito, 1), 'Crédito');
+        expect(rotuloDaForma(FormaDePagamento.credito, null), 'Crédito');
+        expect(rotuloDaForma(FormaDePagamento.pix, 3), 'Pix');
+        expect(rotuloDaForma(FormaDePagamento.debito, null), 'Débito');
+        expect(rotuloDaForma(FormaDePagamento.dinheiro, null), 'Dinheiro');
+        expect(rotuloDaForma(null, null), isNull);
+      });
+    });
   });
 }

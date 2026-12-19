@@ -13,6 +13,37 @@ enum Periodo {
       valor == 'tarde' ? Periodo.tarde : Periodo.manha;
 }
 
+// Como o cliente pagou (RF-014, #145). O código gravado na coluna
+// `forma_pagamento` é o `name`; nulo é "não informado".
+enum FormaDePagamento {
+  pix('Pix'),
+  dinheiro('Dinheiro'),
+  debito('Débito'),
+  credito('Crédito');
+
+  const FormaDePagamento(this.rotulo);
+
+  final String rotulo;
+
+  // Valor ausente ou desconhecido vira "não informado", sem quebrar a leitura.
+  static FormaDePagamento? fromBanco(dynamic valor) {
+    for (final f in values) {
+      if (f.name == valor) return f;
+    }
+    return null;
+  }
+}
+
+// Rótulo curto do cartão da agenda: "Pix", "Crédito" e "Crédito 3x" (só com
+// mais de uma parcela). Nulo quando a forma não foi informada.
+String? rotuloDaForma(FormaDePagamento? forma, int? parcelas) {
+  if (forma == null) return null;
+  if (forma == FormaDePagamento.credito && parcelas != null && parcelas > 1) {
+    return '${forma.rotulo} ${parcelas}x';
+  }
+  return forma.rotulo;
+}
+
 // Um atendimento da agenda (RF-010): data, período, hora opcional, cliente e
 // as peças do serviço. Só os campos que a agenda exibe; o registro completo
 // (RF-005) e os estados de conclusão (RF-014) entram nas suas entregas.
@@ -34,11 +65,24 @@ class Atendimento {
   // Concluído somente com os dois marcados.
   bool get concluido => feito && pago;
 
+  // Forma de pagamento (#145): escrita própria, como as marcas. Parcelas só
+  // existem no crédito.
+  final FormaDePagamento? forma;
+  final int? parcelas;
+
   // Gravado no aparelho e ainda não enviado ao banco (RNF-007, #94). Não é
   // coluna: vem da fila do EspelhoLocal.
   final bool pendente;
 
-  Atendimento copyWith({bool? feito, bool? pago}) => Atendimento(
+  // `limparForma` apaga forma e parcelas (desmarcar o pago).
+  Atendimento copyWith({
+    bool? feito,
+    bool? pago,
+    FormaDePagamento? forma,
+    int? parcelas,
+    bool limparForma = false,
+  }) =>
+      Atendimento(
         id: id,
         data: data,
         periodo: periodo,
@@ -50,6 +94,13 @@ class Atendimento {
         criadoEm: criadoEm,
         feito: feito ?? this.feito,
         pago: pago ?? this.pago,
+        forma: limparForma ? null : (forma ?? this.forma),
+        // parcelas só existem no crédito: trocar de forma não herda as antigas
+        parcelas: limparForma
+            ? null
+            : (forma != null && forma != FormaDePagamento.credito)
+                ? null
+                : (parcelas ?? this.parcelas),
         pendente: pendente,
       );
 
@@ -65,6 +116,8 @@ class Atendimento {
     this.criadoEm,
     this.feito = false,
     this.pago = false,
+    this.forma,
+    this.parcelas,
     this.pendente = false,
   });
 
@@ -89,13 +142,16 @@ class Atendimento {
       criadoEm: criadoEm == null ? null : DateTime.tryParse(criadoEm),
       feito: map['feito'] == true,
       pago: map['pago'] == true,
+      forma: FormaDePagamento.fromBanco(map['forma_pagamento']),
+      parcelas: map['parcelas'] is num ? (map['parcelas'] as num).toInt() : null,
       pendente: pendente,
     );
   }
 
   // Mapa para escrita no banco; sem id (gerado pelo Supabase), sem criado_em
-  // (default now() na tabela) e sem feito/pago: as marcas têm escrita própria
-  // (marcarConclusao), para salvar o formulário não apagar uma marca.
+  // (default now() na tabela) e sem feito/pago/forma: as marcas têm escrita
+  // própria (marcarConclusao, marcarFormaDePagamento), para salvar o
+  // formulário não apagar uma marca.
   Map<String, dynamic> toMap() => {
         'data': '${data.year}-${_dois(data.month)}-${_dois(data.day)}',
         'periodo': periodo.name,

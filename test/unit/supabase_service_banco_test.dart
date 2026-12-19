@@ -141,6 +141,59 @@ void main() {
       expect(banco.pedidos[1].corpo, {'feito': false});
     });
 
+    test('marcarFormaDePagamento grava só forma e parcelas', () async {
+      await service.marcarFormaDePagamento(
+          'a1', FormaDePagamento.credito, parcelas: 3);
+
+      final p = banco.pedidos.single;
+      expect(p.metodo, 'PATCH');
+      expect(p.tabela, 'atendimentos');
+      expect(p.filtros, {'id': 'eq.a1'});
+      expect(p.corpo, {'forma_pagamento': 'credito', 'parcelas': 3});
+    });
+
+    test('forma que não é crédito não manda parcelas', () async {
+      await service.marcarFormaDePagamento(
+          'a1', FormaDePagamento.pix, parcelas: 3);
+
+      expect(banco.pedidos.single.corpo,
+          {'forma_pagamento': 'pix', 'parcelas': null});
+    });
+
+    test('parcelas fora de 1 a 12 não vão ao banco', () async {
+      await service.marcarFormaDePagamento(
+          'a1', FormaDePagamento.credito, parcelas: 0);
+      await service.marcarFormaDePagamento(
+          'a1', FormaDePagamento.credito, parcelas: 13);
+
+      expect(banco.pedidos[0].corpo,
+          {'forma_pagamento': 'credito', 'parcelas': null});
+      expect(banco.pedidos[1].corpo,
+          {'forma_pagamento': 'credito', 'parcelas': null});
+    });
+
+    test('forma nula zera forma e parcelas', () async {
+      await service.marcarFormaDePagamento('a1', null, parcelas: 3);
+
+      expect(banco.pedidos.single.corpo,
+          {'forma_pagamento': null, 'parcelas': null});
+    });
+
+    test('desmarcar o pago sem forma manda só o pago', () async {
+      // as colunas da forma podem nem existir ainda no banco real: sem forma
+      // marcada, desmarcar o pago não pode tocar nelas
+      await service.marcarConclusao('a1', pago: false);
+
+      expect(banco.pedidos.single.corpo, {'pago': false});
+    });
+
+    test('desmarcar o pago com forma zera forma e parcelas', () async {
+      await service.marcarConclusao('a1', pago: false, limparForma: true);
+
+      expect(banco.pedidos.single.corpo,
+          {'pago': false, 'forma_pagamento': null, 'parcelas': null});
+    });
+
     test('atualizar cliente: PATCH na tabela clientes, só a linha dele',
         () async {
       await service.updateClient(cliente);

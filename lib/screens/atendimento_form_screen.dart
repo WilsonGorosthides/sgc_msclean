@@ -16,6 +16,7 @@ import '../utils/historico.dart';
 import '../utils/telefone.dart';
 import '../utils/validators.dart';
 import '../widgets/rodape_do_total.dart';
+import 'folha_forma_de_pagamento.dart';
 import 'pecas_e_valor_screen.dart';
 
 // Formulário de atendimento (RF-005, entrega enxuta da issue #77). Parte de um
@@ -85,6 +86,23 @@ class _AtendimentoFormScreenState extends State<AtendimentoFormScreen> {
   // internet. Só leitura; nada aqui grava na tabela.
   List<ItemDePreco> _tabela = const [];
   StreamSubscription<List<ItemDePreco>>? _assinaturaPrecos;
+
+  // Forma de pagamento (RF-014, #145): só na edição de um atendimento pago.
+  // Gravada à parte (marcarFormaDePagamento), e só se mudou.
+  late FormaDePagamento? _forma = widget.atendimento?.forma;
+  late int? _parcelas = widget.atendimento?.parcelas;
+
+  bool get _mostraForma => widget.atendimento?.pago == true;
+
+  Future<void> _escolherForma() async {
+    final escolha = await mostrarFolhaFormaDePagamento(context,
+        atual: _forma, parcelasAtuais: _parcelas);
+    if (escolha == null || !mounted) return;
+    setState(() {
+      _forma = escolha.forma;
+      _parcelas = escolha.parcelas;
+    });
+  }
 
   // Valor informado por ela (desconto, combinado diferente); nulo = segue o
   // total calculado pela tabela (CT-091).
@@ -283,6 +301,11 @@ class _AtendimentoFormScreenState extends State<AtendimentoFormScreen> {
       );
       if (_editando) {
         await _service.updateAtendimento(atendimento);
+        final antes = widget.atendimento!;
+        if (_mostraForma && (_forma != antes.forma || _parcelas != antes.parcelas)) {
+          await _service.marcarFormaDePagamento(antes.id!, _forma,
+              parcelas: _parcelas);
+        }
       } else {
         await _service.addAtendimento(atendimento);
       }
@@ -427,6 +450,20 @@ class _AtendimentoFormScreenState extends State<AtendimentoFormScreen> {
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(labelText: 'Local (opcional)'),
             ),
+            if (_mostraForma) ...[
+              const SizedBox(height: AppSpacing.sm),
+              InkWell(
+                key: const Key('campo_forma_pagamento'),
+                onTap: _escolherForma,
+                borderRadius: BorderRadius.circular(AppRadius.pequeno),
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                      labelText: 'Forma de pagamento',
+                      suffixIcon: Icon(Icons.arrow_drop_down)),
+                  child: Text(rotuloDaForma(_forma, _parcelas) ?? 'Não informada'),
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.xl),
 
             // PEÇAS E VALOR (#134, CT-101): uma linha de resumo; o seletor

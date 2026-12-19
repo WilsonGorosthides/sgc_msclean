@@ -62,6 +62,7 @@ void main() {
   }
 
   setUpAll(() {
+    registerFallbackValue(FormaDePagamento.pix);
     registerFallbackValue(Atendimento(
       data: DateTime(2026),
       periodo: Periodo.manha,
@@ -489,6 +490,9 @@ void main() {
       when(() => service.marcarConclusao(any(),
           feito: any(named: 'feito'),
           pago: any(named: 'pago'))).thenAnswer((_) async {});
+      when(() => service.marcarConclusao(any(),
+          pago: any(named: 'pago'),
+          limparForma: any(named: 'limparForma'))).thenAnswer((_) async {});
     }
 
     testWidgets(
@@ -555,6 +559,210 @@ void main() {
       expect(marcada('feito_a'), findsNothing);
       expect(find.text('Não foi possível marcar. Tente novamente.'),
           findsOneWidget);
+    });
+
+    // ---- RF-014: forma de pagamento (#145, parte a1) ----
+
+    void aceitarForma() {
+      aceitarMarcas();
+      when(() => service.marcarFormaDePagamento(any(), any(),
+          parcelas: any(named: 'parcelas'))).thenAnswer((_) async {});
+    }
+
+    testWidgets('marcar o pago grava só o pago e abre a folha de forma',
+        (tester) async {
+      aceitarForma();
+      await bombear(tester, [marcado('a', '1')]);
+
+      await tocar(tester, 'pago_a');
+      await tester.pumpAndSettle();
+
+      verify(() => service.marcarConclusao('a', pago: true)).called(1);
+      expect(marcada('pago_a'), findsOneWidget);
+      expect(find.byKey(const Key('forma_pix')), findsOneWidget);
+      expect(find.byKey(const Key('forma_agora_nao')), findsOneWidget);
+    });
+
+    testWidgets('dispensar a folha mantém o pago e não grava forma',
+        (tester) async {
+      aceitarForma();
+      await bombear(tester, [marcado('a', '1')]);
+
+      await tocar(tester, 'pago_a');
+      await tester.pumpAndSettle();
+      await tocar(tester, 'forma_agora_nao');
+      await tester.pumpAndSettle();
+
+      verifyNever(() => service.marcarFormaDePagamento(any(), any(),
+          parcelas: any(named: 'parcelas')));
+      expect(marcada('pago_a'), findsOneWidget);
+      expect(find.byKey(const Key('forma_a')), findsNothing);
+    });
+
+    testWidgets('escolher Pix grava e aparece no cartão', (tester) async {
+      aceitarForma();
+      await bombear(tester, [marcado('a', '1')]);
+
+      await tocar(tester, 'pago_a');
+      await tester.pumpAndSettle();
+      await tocar(tester, 'forma_pix');
+      await tester.pumpAndSettle();
+
+      verify(() => service.marcarFormaDePagamento(
+          'a', FormaDePagamento.pix, parcelas: null)).called(1);
+      expect(find.byKey(const Key('forma_a')), findsOneWidget);
+      expect(find.text('Pix'), findsOneWidget);
+    });
+
+    testWidgets('crédito pede as parcelas e o cartão mostra Crédito 3x',
+        (tester) async {
+      aceitarForma();
+      await bombear(tester, [marcado('a', '1')]);
+
+      await tocar(tester, 'pago_a');
+      await tester.pumpAndSettle();
+      await tocar(tester, 'forma_credito');
+      await tocar(tester, 'parcelas_mais');
+      await tocar(tester, 'parcelas_mais');
+      await tocar(tester, 'forma_confirmar');
+      await tester.pumpAndSettle();
+
+      verify(() => service.marcarFormaDePagamento(
+          'a', FormaDePagamento.credito, parcelas: 3)).called(1);
+      expect(find.text('Crédito 3x'), findsOneWidget);
+    });
+
+    testWidgets('a forma fica na linha do valor, sem disputar com Concluído',
+        (tester) async {
+      await bombear(tester, [
+        Atendimento(
+          id: 'a',
+          data: hoje,
+          periodo: Periodo.manha,
+          clienteId: '1',
+          valor: 250,
+          feito: true,
+          pago: true,
+          forma: FormaDePagamento.credito,
+          parcelas: 12,
+        ),
+      ]);
+
+      final forma = tester.getRect(find.byKey(const Key('forma_a')));
+      final pago = tester.getRect(find.byKey(const Key('pago_a')));
+      expect(forma.bottom, lessThanOrEqualTo(pago.top));
+      expect(find.byKey(const Key('concluido_a')), findsOneWidget);
+    });
+
+    testWidgets('desmarcar o pago tira o rótulo da forma', (tester) async {
+      aceitarForma();
+      await bombear(tester, [
+        Atendimento(
+          id: 'a',
+          data: hoje,
+          periodo: Periodo.manha,
+          clienteId: '1',
+          pago: true,
+          forma: FormaDePagamento.pix,
+        ),
+      ]);
+      expect(find.byKey(const Key('forma_a')), findsOneWidget);
+
+      await tocar(tester, 'pago_a');
+      await tester.pumpAndSettle();
+
+      verify(() => service.marcarConclusao('a', pago: false, limparForma: true))
+          .called(1);
+      expect(find.byKey(const Key('forma_a')), findsNothing);
+      expect(find.byKey(const Key('forma_pix')), findsNothing);
+    });
+
+    testWidgets('desmarcar o pago sem forma não pede para limpar a forma',
+        (tester) async {
+      aceitarForma();
+      await bombear(tester, [marcado('a', '1', pago: true)]);
+
+      await tocar(tester, 'pago_a');
+      await tester.pumpAndSettle();
+
+      verify(() => service.marcarConclusao('a', pago: false)).called(1);
+      verifyNever(() => service.marcarConclusao(any(),
+          pago: any(named: 'pago'), limparForma: true));
+    });
+
+    testWidgets(
+        'a lista mudou com a folha aberta: a forma entra sem desfazer o resto',
+        (tester) async {
+      aceitarForma();
+      final lista = StreamController<List<Atendimento>>();
+      addTearDown(lista.close);
+      when(() => service.getAtendimentosStream())
+          .thenAnswer((_) => lista.stream);
+      await tester.pumpWidget(MaterialApp(
+        home: AgendaScreen(service: service, agora: () => hoje, avisos: avisos),
+      ));
+      Atendimento com(String hora, {bool pago = false}) => Atendimento(
+            id: 'a',
+            data: hoje,
+            periodo: Periodo.manha,
+            hora: hora,
+            clienteId: '1',
+            pago: pago,
+          );
+      lista.add([com('09:00')]);
+      await tester.pump();
+
+      await tocar(tester, 'pago_a');
+      await tester.pumpAndSettle();
+      // com a folha aberta, o atendimento muda por outro caminho (realtime)
+      lista.add([com('10:30', pago: true)]);
+      await tester.pump();
+      await tocar(tester, 'forma_pix');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pix'), findsOneWidget);
+      expect(find.textContaining('10:30'), findsOneWidget);
+      expect(find.textContaining('09:00'), findsNothing);
+    });
+
+    testWidgets('pago em atendimento aguardando envio só avisa, sem folha',
+        (tester) async {
+      aceitarForma();
+      await bombear(tester, [
+        Atendimento(
+          id: 'p',
+          data: hoje,
+          periodo: Periodo.manha,
+          clienteId: '1',
+          pendente: true,
+        ),
+      ]);
+
+      await tocar(tester, 'pago_p');
+      await tester.pumpAndSettle();
+
+      verifyNever(() => service.marcarConclusao(any(),
+          feito: any(named: 'feito'), pago: any(named: 'pago')));
+      expect(find.byKey(const Key('forma_pix')), findsNothing);
+    });
+
+    testWidgets(
+        'falha ao gravar a forma mantém o pago, avisa e volta a não informado',
+        (tester) async {
+      aceitarMarcas();
+      when(() => service.marcarFormaDePagamento(any(), any(),
+          parcelas: any(named: 'parcelas'))).thenThrow(Exception('rede'));
+      await bombear(tester, [marcado('a', '1')]);
+
+      await tocar(tester, 'pago_a');
+      await tester.pumpAndSettle();
+      await tocar(tester, 'forma_pix');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Não foi possível salvar a forma de pagamento.'),
+          findsOneWidget);
+      expect(marcada('pago_a'), findsOneWidget);
+      expect(find.byKey(const Key('forma_a')), findsNothing);
     });
 
     // ---- RNF-007: anotar sem internet ----
