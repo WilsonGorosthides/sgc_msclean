@@ -54,110 +54,16 @@ internet passou a valer no release).
 
 ### #123 — Tabela de preços editável (RF-013, parte 1)
 
-**Onde rodar:** demonstração, com duas exceções. O passo 2 pede a tabela vazia, e
-a da demonstração vem cheia: **adiado** até existir o app de teste, sem segurar o
-APK (CT-085 tem teste automatizado). O passo 5 se divide: a remoção na
-demonstração e a parte sem internet no app real, **só olhando**, logo depois de
-instalar o APK.
+Os demais passos foram aprovados na Execução 016.
 
-1. Na agenda, tocar no ícone de etiqueta (Tabela de preços). **Esperado:** abre
-   "Tabela de preços" com a dica de serviços independentes e combo no topo.
-   (CT-081, CT-084)
-2. Com a tabela vazia, tocar em "Começar com a lista sugerida". **Esperado:** a
-   lista aparece, com higienização e impermeabilização em linhas separadas,
-   tapete e cortina "por m²", o resto "por peça", todos "sem valor"; o botão
-   some. (CT-084, CT-085)
-3. Tocar em "+", salvar sem nome (avisa "Informe o nome"); depois "TESTE
-   Impermeabilização poltrona", por peça, valor `90,50`, Salvar. **Esperado:**
-   aparece no fim da lista com "R$ 90,50". (CT-082)
-4. Tocar no serviço TESTE, mudar para "por m²", apagar o valor e salvar.
-   **Esperado:** "por m²" e "sem valor". (CT-082)
-5. No app real, sem internet, fechar e reabrir o app e a tabela. **Esperado:** a
-   tabela aparece (guardada no aparelho) com o aviso de sem conexão. Na
-   demonstração, tocar na lixeira do TESTE, Cancelar (fica) e depois Remover.
-   **Esperado:** "Serviço removido" e a linha sai. (CT-086, CT-083)
-
-### #124 — Valor do atendimento calculado pela tabela (RF-013, parte 2)
-
-**Onde rodar:** demonstração. A tabela já vem com os valores de sofá e de tapete;
-antes do passo 3, apagar o valor de um serviço de "Imprevistos" (ex.: "Urina com
-odor") na tabela de preços. Usar um dia passado. A tela "Peças e valor" mostra o
-total no rodapé; o deslocamento (R$ 20,00) já vem ligado e entra em todo total.
-
-1. Novo atendimento, "Adicionar peças e valor", peça Sofá. **Esperado:** só os
-   serviços de sofá aparecem como opção. Marcar só "Impermeabilizar": o total
-   do rodapé vira R$ 300,00 (280 + o deslocamento). Marcar também "Higienizar":
-   R$ 500,00. Tocar de novo em Sofá ("Pôr outro sofá") e marcar a
-   impermeabilização no "Sofá 2": o total soma mais 280. (CT-087, CT-089, CT-090)
-2. Adicionar uma peça Tapete e marcar "Higienizar" (por m²). **Esperado:** antes
-   das medidas, "informe as medidas" no cartão e "Falta medida: Higienização de
-   tapete" no rodapé, sem mudar o total. Com largura 8 m e comprimento 4,5 m
-   (botões +/− de 0,5 em 0,5): "36 m²" e o total soma 36 × o valor do m². (CT-088)
-3. Adicionar uma peça "Outros" e marcar o serviço sem valor. **Esperado:**
-   aviso "Sem valor na tabela" com o nome dele; o total não muda. (CT-090)
-   *(Não verificado na rodada de 2026-12-11: o toque em "Outros" não abriu a peça.)*
-4. Tocar em "Mudar valor", digitar outro valor (desconto) e "Usar este valor".
-   **Esperado:** o rodapé mostra o valor digitado e "calculado R$ …"; mudando
-   peças, o valor digitado fica e só o calculado muda; "Usar o calculado" volta
-   ao total. Salvar com o valor digitado. (CT-091)
-5. Na tabela de preços, mudar o valor da higienização de sofá; abrir o
-   atendimento salvo. **Esperado:** os serviços e o valor seguem com os preços
-   do dia do registro. (CT-092)
-
-### #141 — Item avulso pelo nome no resumo (RF-005)
-
-**Onde rodar:** demonstração.
-
-1. Num atendimento com o deslocamento e um avulso do quadro Outros (ex.:
-   "Excesso de pelo de pet"), olhar o cartão na agenda, a linha de peças do
-   formulário e o histórico na tela da cliente. **Esperado:** em vez de
-   "outro", aparecem "deslocamento" e "excesso de pelo de pet". (CT-106)
-
-### #129 — Resumo do histórico no atendimento (RF-011)
-
-**Onde rodar:** demonstração. Todas as clientes fictícias já têm atendimento: antes
-do passo 2, cadastrar uma cliente nova.
-
-1. Na agenda, tocar em "Novo atendimento" e escolher uma cliente que já foi
-   atendida. **Esperado:** sob o nome, "última vez há … · R$ …" com o valor da
-   última visita (se o valor for de uma visita mais antiga, com a data dela). (CT-107)
-2. Tocar em "Trocar" e escolher uma cliente sem atendimento. **Esperado:**
-   "primeiro atendimento". (CT-107)
-3. Abrir um atendimento já registrado (passado) dessa primeira cliente.
-   **Esperado:** a linha não conta o próprio atendimento: mostra a visita
-   anterior a ele. (CT-107)
-
-### #88 — Mapa no cartão do atendimento (RF-009, PR #150)
-
-**Onde rodar:** demonstração; no celular, o passo 1 também vale só olhando,
-depois de instalar o APK (tocar no mapa não grava nada).
-
-1. Na agenda, num atendimento com Local, tocar no ícone de mapa ao lado do
-   Local. **Esperado:** abre o Google Maps (no navegador, uma aba nova) buscando
-   o Local com "Campo Grande - MS"; a edição do atendimento **não** abre. (CT-108)
-2. Olhar um atendimento sem Local. **Esperado:** não há ícone de mapa. (CT-108)
-3. Tocar no resto do cartão desse atendimento com Local. **Esperado:** abre a
-   edição normalmente. (CT-108)
-
-### #145 (parte a1) — Forma de pagamento no atendimento (RF-014)
-
-**Onde rodar:** demonstração (a forma não grava no banco real). No app real, só
-depois de aplicar o SQL das colunas `forma_pagamento` e `parcelas`
-(`docs/arquitetura.md` §4).
-
-1. Na agenda, tocar em "Pago" num atendimento. **Esperado:** o "Pago" marca na
-   hora e abre a folha "Como pagou?" (Pix, Dinheiro, Débito, Crédito). Tocar em
-   "Agora não". **Esperado:** o pago continua marcado e o cartão não mostra
-   forma. (CT-109)
-2. Tocar em "Pago" em outro atendimento e escolher Pix. **Esperado:** o cartão
-   mostra "Pix". (CT-110)
-3. Em outro, escolher Crédito, subir as parcelas até 3x e confirmar.
-   **Esperado:** o cartão mostra "Crédito 3x". (CT-110)
-4. Desmarcar o "Pago" desse atendimento. **Esperado:** o rótulo some; marcando o
-   pago de novo, a folha abre outra vez sem forma escolhida. (CT-111)
-5. Abrir um atendimento pago para edição, trocar a forma e salvar.
-   **Esperado:** o cartão mostra a nova forma; num atendimento sem pago o campo
-   "Forma de pagamento" não aparece. (CT-112)
+1. **Adiado** até existir o app de teste (#148), sem segurar o APK (CT-085 tem
+   teste automatizado). Com a tabela vazia, tocar em "Começar com a lista
+   sugerida". **Esperado:** a lista aparece, com higienização e
+   impermeabilização em linhas separadas, tapete e cortina "por m²", o resto
+   "por peça", todos "sem valor"; o botão some. (CT-084, CT-085)
+2. No app real, **só olhando**, logo depois de instalar o APK: sem internet,
+   fechar e reabrir o app e a tabela. **Esperado:** a tabela aparece (guardada
+   no aparelho) com o aviso de sem conexão. (CT-086)
 
 ## Execução 001 — Verificação manual do RF-001 (pré-merge do PR #44)
 
@@ -725,6 +631,55 @@ versão nova, assinada com a mesma chave, instala por cima sem perder dados.
 **Aprovado.** O bloco #134 e o SQL saem da pilha; seguem pendentes os blocos
 #123 e #124.
 
+## Execução 016 — Pilha: tabela, valor, resumos, mapa e forma de pagamento (pré-merge, #145 parte a1)
+
+- **Data:** 2026-12-18.
+- **Objeto:** PR #154 (#145, parte a1, pré-merge) e os blocos da pilha já
+  mergeados: #123, #124, #141, #129 e #88. A rodada começou no commit `ddea8e6`;
+  os defeitos foram corrigidos no `00808b5` e conferidos de novo no aparelho.
+- **Ambiente:** celular do desenvolvedor, Realme RMX3941, com o APK de release
+  da **demonstração** (`lib/main_demo.dart`). Nada foi gravado no Supabase.
+- **Executor:** o agente, por `adb`, a pedido do desenvolvedor, que autorizou o
+  registro e o merge em 2026-12-18.
+
+### Resultados
+
+| Bloco | Passo | O que verificou | CT(s) | Resultado |
+|---|---|---|---|---|
+| #123 | 1 | Tabela de preços com a dica no topo | CT-081, CT-084 | Aprovado |
+| #123 | 2 | Lista sugerida com a tabela vazia | CT-084, CT-085 | Adiado (#148) |
+| #123 | 3 e 4 | Nome obrigatório; serviço TESTE a R$ 90,50, depois "por m²" e "sem valor" | CT-082 | Aprovado |
+| #123 | 5 | Cancelar e confirmar a remoção ("Serviço removido") | CT-083 | Aprovado |
+| #123 | 5 | Tabela sem internet, no app real | CT-086 | Adiado (depois de instalar o APK) |
+| #124 | 1 | Sofá: R$ 300, R$ 500 e, com o segundo sofá, R$ 780 | CT-087, CT-089, CT-090 | Aprovado |
+| #124 | 2 | Tapete: "informe as medidas"; 8 × 4,5 = 36 m² somados ao total | CT-088 | Aprovado |
+| #124 | 3 | "Outros" com serviço sem valor: aviso com o nome, total igual | CT-090 | Aprovado com ressalva (#155) |
+| #124 | 4 | "Mudar valor" e "Usar o calculado" | CT-091 | Aprovado |
+| #124 | 5 | Mudar a tabela não altera o atendimento salvo | CT-092 | Aprovado |
+| #141 | 1 | Nomes dos avulsos no cartão, no formulário e no histórico | CT-106 | Aprovado |
+| #129 | 1 e 2 | "última vez há …" com o valor; "primeiro atendimento" | CT-107 | Aprovado |
+| #129 | 3 | Na edição, o próprio atendimento não conta | CT-107 | Aprovado com ressalva (#156) |
+| #88 | 1 a 3 | Mapa abre o Google Maps; sem Local não há ícone; o cartão abre a edição | CT-108 | Aprovado |
+| #145 | 1 | "Agora não" mantém o pago, sem forma no cartão | CT-109 | Aprovado |
+| #145 | 2 e 3 | Pix e "Crédito 3x" no cartão | CT-110 | Aprovado, após correção |
+| #145 | 4 | Desmarcar apaga a forma; a folha reabre sem escolha | CT-111 | Aprovado |
+| #145 | 5 | Trocar a forma na edição; sem pago não há o campo | CT-112 | Aprovado, após correção |
+
+### Ocorrências
+- Três defeitos, corrigidos no próprio PR #154 com teste vermelho antes: a folha
+  "Como pagou?" abria estreita; "Crédito 3x" cortava o "Concluído" no cartão; e,
+  só na demonstração, salvar a edição apagava feito e pago.
+- **#155:** com outras peças na lista, o quadro "Outros" abre fora da tela.
+  Explica, provavelmente, o passo 3 da #124 não verificado em 2026-12-11.
+- **#156:** num atendimento antigo, a "última vez" pode ser uma visita posterior
+  a ele. Segue o critério do RF-011, mas não o roteiro; falta decidir.
+- A gravação da forma no Supabase pelo app não foi exercitada: a demonstração
+  não usa o banco.
+
+### Veredicto
+**Aprovado com ressalvas** (#155 e #156). Da pilha, ficam os dois passos adiados
+da #123 e o SQL da #145.
+
 ## Histórico de Versões
 
 | Data | Versão | Autor | Descrição da mudança |
@@ -774,4 +729,4 @@ versão nova, assinada com a mesma chave, instala por cima sem perder dados.
 | 2026-12-10 | 1.42 | Wilson Gorosthides | Pilha: cada bloco diz onde rodar, sem gravar no banco real (`plano-de-testes.md` §2.1); o passo 2 da #123 fica adiado até existir o app de teste. |
 | 2026-12-11 | 1.43 | Wilson Gorosthides | Pilha: passos da #124 reescritos conforme a tela "Peças e valor" atual (deslocamento no total, "Pôr outro sofá", "Mudar valor"); passos 1, 2 e 4 conferidos na demonstração web, o 3 fica a verificar. |
 | 2026-12-12 | 1.44 | Wilson Gorosthides | Pilha: entram os passos do mapa no cartão do atendimento (#88, CT-108), sem SQL. |
-| 2026-12-18 | 1.45 | Wilson Gorosthides | Pilha: entram os passos da forma de pagamento no atendimento (#145, parte a1, CT-109 a CT-112), com SQL ainda não aplicado no topo. |
+| 2026-12-18 | 1.45 | Wilson Gorosthides | Execução 016 (pilha #123, #124, #141, #129, #88 e #145 parte a1, na demonstração): aprovada com ressalvas (#155, #156), com três defeitos corrigidos no PR #154; ficam na pilha dois passos adiados da #123 e o SQL da forma de pagamento. |
