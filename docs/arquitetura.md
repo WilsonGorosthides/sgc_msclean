@@ -64,7 +64,7 @@ alter table public.atendimentos
 
 **Forma de pagamento (RF-014, #145 parte a1).** Duas colunas opcionais, sem `default`: `forma_pagamento` e `parcelas`; nulas valem "não informado", então atendimentos antigos e linhas da fila do aparelho no formato antigo continuam válidas. A forma tem escrita própria (`marcarFormaDePagamento`), como as marcas, e `marcarConclusao(pago: false, limparForma: true)` zera as duas colunas quando o atendimento tem forma: o banco não liga forma a pago, quem garante é a escrita. Sem forma, desmarcar o pago manda só `pago`, para o app novo continuar funcionando antes de o SQL ser aplicado.
 
-SQL **ainda não aplicado** (o desenvolvedor roda no painel):
+SQL aplicado pelo desenvolvedor no painel (confirmado em 2026-12-19):
 
 ```sql
 alter table public.atendimentos
@@ -603,6 +603,7 @@ A auditoria registrou cobertura real de 0% — o único teste era o template pad
 | 2026-12-12 | 2.36 | Wilson Gorosthides | §10: a lista de clientes cortada pelo Max rows passa a mostrar um aviso (#112). |
 | 2026-12-15 | 2.37 | Wilson Gorosthides | §8: testes do que o service manda ao banco (cliente HTTP falso, sem rede), contrato com o schema por retrato versionado e agendamento dos avisos com plugin falso; mudou o schema, o PR atualiza `test/fixtures/esquema_do_banco.json`. |
 | 2026-12-18 | 2.38 | Wilson Gorosthides | §4: colunas `forma_pagamento` e `parcelas` de `atendimentos` (forma de pagamento, #145 parte a1) e SQL ainda não aplicado; §7.2: quando perguntar a forma (marca na hora e folha dispensável). |
+| 2026-12-19 | 2.39 | Wilson Gorosthides | §4: SQL da forma de pagamento (#145, parte a1) confirmado como aplicado no banco real. |
 
 ## 12. Ambiente de Desenvolvimento
 Os seguintes softwares e configurações são necessários para iniciar o desenvolvimento:

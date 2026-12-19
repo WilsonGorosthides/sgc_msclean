@@ -41,11 +41,6 @@ bloco diz o seu ambiente; "demonstração" é
 `fvm flutter run -d chrome -t lib/main_demo.dart`, que volta ao início ao fechar,
 então não é preciso apagar nada no fim.
 
-**SQL ainda não aplicado (#145, parte a1):** as colunas `forma_pagamento` e
-`parcelas` de `atendimentos`, no SQL de `docs/arquitetura.md` §4. Aplicar no
-painel antes de testar a forma de pagamento no app real; a demonstração não
-precisa.
-
 **Antes de instalar:** o identificador do app mudou para `br.com.msclean.agenda`
 (PR da preparação do APK). Um APK antigo (`com.example.sgc_msclean`) aparece
 como **outro app**: desinstalar o antigo primeiro, para não ficarem dois ícones.
@@ -744,3 +739,4 @@ da #123 e o SQL da #145.
 | 2026-12-12 | 1.44 | Wilson Gorosthides | Pilha: entram os passos do mapa no cartão do atendimento (#88, CT-108), sem SQL. |
 | 2026-12-18 | 1.45 | Wilson Gorosthides | Execução 016 (pilha #123, #124, #141, #129, #88 e #145 parte a1, na demonstração): aprovada com ressalvas (#155, #156), com três defeitos corrigidos no PR #154; ficam na pilha dois passos adiados da #123 e o SQL da forma de pagamento. |
 | 2026-12-18 | 1.46 | Wilson Gorosthides | Pilha: entram os passos de levar a tela até o cartão de Outros e de Colchão (#155, CT-093), sem SQL. |
+| 2026-12-19 | 1.47 | Wilson Gorosthides | Pilha: SQL da forma de pagamento (#145, parte a1) aplicado pelo desenvolvedor no banco real; sai o aviso do topo. |
