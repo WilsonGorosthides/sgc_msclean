@@ -20,7 +20,8 @@ import '../utils/calculo.dart';
 // justificativa opcional (CT-102). O deslocamento fica num bloco próprio,
 // fora do quadro Outros: o valor vai de R$ 1 em R$ 1 ou digitado (CT-098).
 //
-// Não rola sozinho: vive dentro do formulário de quem o usa. Cada mudança
+// Não tem rolagem própria: vive dentro do formulário de quem o usa, e só pede
+// a ele para mostrar o cartão de Colchão ou Outros (#155). Cada mudança
 // devolve a lista inteira de peças por [aoMudar].
 class SeletorDePecas extends StatefulWidget {
   const SeletorDePecas({
@@ -98,6 +99,8 @@ class _Cartao {
   _Cartao(this.familia);
 
   final Familia familia;
+  // Para rolar a tela até o cartão (#155).
+  final GlobalKey ancora = GlobalKey();
   String? variante;
   bool retratil = false;
   int quantidade = 1;
@@ -345,7 +348,30 @@ class _SeletorDePecasState extends State<SeletorDePecas> {
 
   // ---- ações ----
 
-  void _tocarFamilia(Familia f) => _mudou(() {
+  void _tocarFamilia(Familia f) {
+    _porDaFamilia(f);
+    // Colchão e Outros abrem com tudo em zero, sem selo no quadro: sem levar a
+    // tela até o cartão, o toque parece não fazer nada (#155). Nas outras o
+    // selo já responde, e rolar atrapalharia somar tocando de novo.
+    if (f == Familia.colchao || f == Familia.outros) {
+      _mostrar(_cartoes.firstWhere((c) => c.familia == f));
+    }
+  }
+
+  void _mostrar(_Cartao c) {
+    // o cartão novo só existe depois do próximo quadro
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final contexto = c.ancora.currentContext;
+      if (contexto == null) return;
+      Scrollable.ensureVisible(
+        contexto,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
+  void _porDaFamilia(Familia f) => _mudou(() {
     final existente = _cartoes.where((c) => c.familia == f).firstOrNull;
     switch (f) {
       case Familia.sofa || Familia.tapete:
@@ -428,7 +454,7 @@ class _SeletorDePecasState extends State<SeletorDePecas> {
     final widgets = <Widget>[_quadros(context)];
     for (var i = 0; i < _cartoes.length; i++) {
       final c = _cartoes[i];
-      widgets.add(_cartao(context, i, c));
+      widgets.add(KeyedSubtree(key: c.ancora, child: _cartao(context, i, c)));
       final ultimoDaFamilia =
           i == _cartoes.length - 1 || _cartoes[i + 1].familia != c.familia;
       if (ultimoDaFamilia && c.familia == Familia.sofa) {

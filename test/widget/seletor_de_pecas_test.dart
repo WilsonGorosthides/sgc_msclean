@@ -125,6 +125,54 @@ void main() {
       expect(mudou.where((p) => p.tipo == 'poltrona').single.quantidade, 1);
     });
 
+    // Colchão e Outros abrem com tudo em zero, sem selo no quadro: fora da
+    // tela, o toque parecia não fazer nada (#155).
+    for (final (familia, conteudo) in [
+      (Familia.outros, 'avulso_Remoção de mancha_mais'),
+      (Familia.colchao, 'colchao_casal_mais'),
+    ]) {
+      testWidgets(
+          'tocar em ${familia.rotulo} leva a tela até o cartão, novo ou já aberto',
+          (tester) async {
+        await bombear(tester, pecas: [
+          for (var i = 0; i < 3; i++) const Peca(tipo: 'sofá', variante: '3'),
+        ]);
+        tester.view.physicalSize = const Size(400, 800);
+        await tester.pump();
+        final alvo = find.byKey(Key(conteudo));
+        final quadro = find.byKey(Key('familia_${familia.name}'));
+
+        await tester.tap(quadro);
+        await tester.pumpAndSettle();
+        expect(alvo.hitTestable(), findsOneWidget, reason: 'cartão novo');
+
+        // de volta aos quadros, o segundo toque leva ao mesmo cartão
+        await tester.ensureVisible(quadro);
+        await tester.pumpAndSettle();
+        expect(alvo.hitTestable(), findsNothing);
+        await tester.tap(quadro);
+        await tester.pumpAndSettle();
+        expect(alvo.hitTestable(), findsOneWidget, reason: 'já aberto');
+      });
+    }
+
+    testWidgets('famílias com selo somam sem tirar os quadros do lugar',
+        (tester) async {
+      await bombear(tester, pecas: const [Peca(tipo: 'sofá', variante: '3')]);
+      tester.view.physicalSize = const Size(400, 800);
+      await tester.pump();
+      final quadro = find.byKey(const Key('familia_cadeira'));
+      final antes = tester.getTopLeft(quadro);
+
+      await tester.tap(quadro);
+      await tester.pumpAndSettle();
+      await tester.tap(quadro);
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(quadro), antes);
+      expect(texto(tester, 'selo_familia_cadeira'), '×2');
+    });
+
     testWidgets('sofá: lugares de 2 a canto, retrátil e pôr outro sofá',
         (tester) async {
       await bombear(tester);

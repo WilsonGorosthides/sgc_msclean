@@ -65,6 +65,19 @@ Os demais passos foram aprovados na Execução 016.
    fechar e reabrir o app e a tabela. **Esperado:** a tabela aparece (guardada
    no aparelho) com o aviso de sem conexão. (CT-086)
 
+### #155 — "Outros" e "Colchão" levam a tela até o cartão (RF-013)
+
+**Onde rodar:** demonstração, no celular.
+
+1. Novo atendimento, "Adicionar peças e valor", tocar em Sofá e em Tapete;
+   depois em "Outros". **Esperado:** a tela rola até o cartão "Outros". (CT-093)
+2. Voltar ao topo e tocar em "Outros" de novo. **Esperado:** a tela volta ao
+   mesmo cartão, sem criar outro. (CT-093)
+3. Voltar ao topo e tocar em "Colchão". **Esperado:** a tela rola até o cartão
+   "Colchão". (CT-093)
+4. Tocar duas vezes em "Cadeira". **Esperado:** o quadro mostra ×2 e a tela não
+   se move. (CT-093)
+
 ## Execução 001 — Verificação manual do RF-001 (pré-merge do PR #44)
 
 - **Data:** 2026-07-16
@@ -730,3 +743,4 @@ da #123 e o SQL da #145.
 | 2026-12-11 | 1.43 | Wilson Gorosthides | Pilha: passos da #124 reescritos conforme a tela "Peças e valor" atual (deslocamento no total, "Pôr outro sofá", "Mudar valor"); passos 1, 2 e 4 conferidos na demonstração web, o 3 fica a verificar. |
 | 2026-12-12 | 1.44 | Wilson Gorosthides | Pilha: entram os passos do mapa no cartão do atendimento (#88, CT-108), sem SQL. |
 | 2026-12-18 | 1.45 | Wilson Gorosthides | Execução 016 (pilha #123, #124, #141, #129, #88 e #145 parte a1, na demonstração): aprovada com ressalvas (#155, #156), com três defeitos corrigidos no PR #154; ficam na pilha dois passos adiados da #123 e o SQL da forma de pagamento. |
+| 2026-12-18 | 1.46 | Wilson Gorosthides | Pilha: entram os passos de levar a tela até o cartão de Outros e de Colchão (#155, CT-093), sem SQL. |

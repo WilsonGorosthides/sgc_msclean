@@ -996,12 +996,13 @@
 
 ### CT-093 — Peça escolhida em quadros por família
 - **Critério:** "A peça é escolhida em **quadros por família**, com ícone e cor próprios, nesta ordem: sofá, tapete, poltrona, cortina, colchão, cadeira e outros; cada quadro mostra quantas peças daquela família já estão no atendimento (×N)."
-- **Tipo:** Widget · **Situação:** implementado — `seletor_de_pecas_test: quadros na ordem das famílias, com selo ×N`
+- **Tipo:** Widget · **Situação:** implementado — `seletor_de_pecas_test: quadros na ordem das famílias, com selo ×N` · `seletor_de_pecas_test: tocar em Outros leva a tela até o cartão, novo ou já aberto` · `seletor_de_pecas_test: tocar em Colchão leva a tela até o cartão, novo ou já aberto` · `seletor_de_pecas_test: famílias com selo somam sem tirar os quadros do lugar`
 - **Pré-condições:** atendimento novo.
 - **Passos:**
   1. Ver os quadros do seletor.
   2. Tocar em Sofá duas vezes e em Poltrona uma.
-- **Resultado esperado:** sete quadros na ordem sofá, tapete, poltrona, cortina, colchão, cadeira, outros; sem selo antes de tocar; depois, Sofá com ×2 (dois cartões de sofá) e Poltrona com ×1.
+  3. Com três sofás na lista, numa tela pequena, tocar em Outros; voltar aos quadros e tocar de novo. Repetir com Colchão.
+- **Resultado esperado:** sete quadros na ordem sofá, tapete, poltrona, cortina, colchão, cadeira, outros; sem selo antes de tocar; depois, Sofá com ×2 (dois cartões de sofá) e Poltrona com ×1. No passo 3, a tela rola até o cartão, novo ou já aberto (os dois abrem em zero, sem selo); nas outras famílias os quadros ficam no lugar e o selo soma.
 
 ### CT-094 — Ajuste da peça sem digitar
 - **Critério:** "A peça é **ajustada sem digitar**, com botões − / + [...]"
@@ -1447,3 +1448,4 @@ falso, que pode estar "fora do ar", e um armazenamento em memória no lugar do
 | 2026-12-12 | 1.54 | Wilson Gorosthides | CT-108 (issue #88): ícone de mapa no cartão do atendimento abre o Local no Google Maps; implementado. |
 | 2026-11-17 | 1.36 | Wilson Gorosthides | CT-055 ganha o teste da linha repetida pelo banco (bug #128: atendimento em dobro na agenda). |
 | 2026-12-18 | 1.55 | Wilson Gorosthides | CT-109 a CT-112 (issue #145, parte a1): oferta da forma de pagamento ao marcar o pago, escolha com parcelas e rótulo no cartão, forma apagada ao desmarcar e correção pelo formulário; implementados nos testes de `atendimento_test`, `supabase_service_banco_test`, `contrato_do_banco_test`, `agenda_screen_test`, `atendimento_form_screen_test`, `folha_forma_de_pagamento_test` e `modo_demonstracao_test`. |
+| 2026-12-18 | 1.56 | Wilson Gorosthides | CT-093 ganha o passo de levar a tela até o cartão de Outros e de Colchão (issue #155), com três testes em `seletor_de_pecas_test`. |
