@@ -687,7 +687,7 @@
 
 ### CT-113 — Origem do cliente no registro, sem obrigar
 - **Critério:** "Ao registrar ou editar, uma pergunta **opcional** "De onde veio?" guarda a **origem** do cliente naquele atendimento: **Anúncio**, **Instagram**, **Indicação** ou **Já era cliente**. Um toque marca; sem marcar, fica "não informado" e nada bloqueia o registro."
-- **Tipo:** Unitário + Widget · **Situação:** a implementar
+- **Tipo:** Unitário + Widget · **Situação:** implementado — `atendimento_form_screen_test: origem é opcional: sem tocar, grava "não informado"` · `atendimento_form_screen_test: origem: vale a última opção tocada` · `atendimento_test: origem do cliente: lê a origem; nula, ausente ou desconhecida é "não informado"` · `atendimento_test: origem do cliente: toMap só cita a origem quando ela foi informada` · `espelho_local_test: a origem do cliente vai na fila junto do atendimento` · `contrato_do_banco_test: origem do cliente: o app e o check do banco são os mesmos conjuntos`
 - **Pré-condições:** formulário de atendimento novo; banco com e sem a coluna `origem`; uma linha sem origem e outra com origem desconhecida.
 - **Passos:**
   1. Escolher cliente e período e salvar sem tocar em "De onde veio?".
@@ -698,7 +698,7 @@
 
 ### CT-114 — Trocar ou tirar a origem na edição
 - **Critério:** "A origem pode ser **trocada ou tirada** na edição (tocar de novo na opção marcada tira), inclusive nos atendimentos antigos, que ficam "não informados"."
-- **Tipo:** Unitário + Widget · **Situação:** a implementar
+- **Tipo:** Unitário + Widget · **Situação:** implementado — `atendimento_form_screen_test: edição mostra a origem e tocar de novo tira` · `atendimento_form_screen_test: atendimento antigo ganha a origem na edição` · `supabase_service_banco_test: atualizar sem origem não cita a coluna; tirar a origem manda nulo` · `atendimento_test: origem do cliente: marcar feito e pago mantém a origem` · `modo_demonstracao_test: origem: gravada, mantida ao salvar outra coisa e tirada`
 - **Pré-condições:** um atendimento com origem "Anúncio" e um antigo, sem origem.
 - **Passos:**
   1. Abrir o primeiro: "Anúncio" vem marcado. Tocar nele de novo e salvar.
