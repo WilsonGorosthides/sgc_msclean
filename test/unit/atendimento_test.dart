@@ -406,6 +406,36 @@ void main() {
       }
     });
 
+    group('origem do cliente:', () {
+      Atendimento linha(Map<String, dynamic> extra) => Atendimento.fromMap({
+            'id': 'a',
+            'data': '2026-12-23',
+            'periodo': 'manha',
+            'cliente_id': 'c1',
+            ...extra,
+          });
+
+      test('lê a origem; nula, ausente ou desconhecida é "não informado"', () {
+        expect(linha({'origem': 'anuncio'}).origem, OrigemDoCliente.anuncio);
+        expect(linha({'origem': 'ja_cliente'}).origem,
+            OrigemDoCliente.jaCliente);
+        expect(linha({}).origem, isNull);
+        expect(linha({'origem': null}).origem, isNull);
+        expect(linha({'origem': 'radio'}).origem, isNull);
+      });
+
+      test('toMap só cita a origem quando ela foi informada', () {
+        expect(linha({'origem': 'ja_cliente'}).toMap()['origem'], 'ja_cliente');
+        // sem origem, a coluna não é tocada: o app funciona antes do SQL
+        expect(linha({}).toMap().containsKey('origem'), isFalse);
+      });
+
+      test('marcar feito e pago mantém a origem', () {
+        final a = linha({'origem': 'indicacao'}).copyWith(feito: true, pago: true);
+        expect(a.origem, OrigemDoCliente.indicacao);
+      });
+    });
+
     group('forma de pagamento (#145):', () {
       Atendimento linha(Map<String, dynamic> extra) => Atendimento.fromMap({
             'id': 'a',

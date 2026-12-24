@@ -224,6 +224,22 @@ void main() {
       expect(lista.single.pendente, isFalse);
     });
 
+    test('a origem do cliente vai na fila junto do atendimento', () async {
+      banco.noAr = false;
+      final espelho = abrir();
+      await espelho.registrarAtendimento(Atendimento(
+          data: hoje,
+          periodo: Periodo.manha,
+          clienteId: 'c1',
+          origem: OrigemDoCliente.anuncio));
+      expect((await ultima(espelho.atendimentos())).single.origem,
+          OrigemDoCliente.anuncio);
+
+      banco.noAr = true;
+      await ultima(espelho.atendimentos());
+      expect(banco.linhas['atendimentos']!.single['origem'], 'anuncio');
+    });
+
     test('o id é gerado no app: o envio leva o id e reenviar não duplica',
         () async {
       final espelho = abrir();

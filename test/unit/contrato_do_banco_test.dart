@@ -117,6 +117,24 @@ void main() {
           reason: 'categoria');
     });
 
+    test('origem do cliente: o app e o check do banco são os mesmos conjuntos',
+        () {
+      expect(atendimentos.containsKey('origem'), isTrue);
+      expect(atendimentos['origem']!.aceitaNulo, isTrue);
+      expect(OrigemDoCliente.values.map((o) => o.codigo).toSet(),
+          atendimentos['origem']!.valores!.toSet());
+      confere('atendimentos', atendimentos, {
+        'id': 'x',
+        'criado_em': 'x',
+        ...Atendimento(
+          data: DateTime(2026, 12, 23),
+          periodo: Periodo.manha,
+          clienteId: 'c1',
+          origem: OrigemDoCliente.anuncio,
+        ).toMap(),
+      });
+    });
+
     test('forma de pagamento: o app e o check do banco são os mesmos conjuntos',
         () {
       expect(atendimentos.containsKey('forma_pagamento'), isTrue);

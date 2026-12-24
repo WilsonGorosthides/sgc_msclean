@@ -119,6 +119,19 @@ void main() {
       expect(corpo.containsKey('pago'), isFalse);
     });
 
+    test('atualizar sem origem não cita a coluna; tirar a origem manda nulo',
+        () async {
+      await service.updateAtendimento(atendimento);
+      await service.updateAtendimento(atendimento, limparOrigem: true);
+
+      final semTocar = banco.pedidos.first.corpo as Map<String, dynamic>;
+      expect(semTocar.containsKey('origem'), isFalse);
+      final tirada = banco.pedidos.last.corpo as Map<String, dynamic>;
+      expect(tirada.containsKey('origem'), isTrue);
+      expect(tirada['origem'], isNull);
+      expect(banco.pedidos.last.filtros, {'id': 'eq.a1'});
+    });
+
     test('excluir atendimento: DELETE só da linha pedida', () async {
       await service.deleteAtendimento('a1');
 
