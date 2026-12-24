@@ -51,6 +51,7 @@ A tabela é lida via stream ordenada por `nome`. O mapeamento jsonb ⇄ objeto v
     -   `criado_em` (timestamptz, `default now()` — desempata os atendimentos sem hora: ficam na ordem em que foram registrados)
     -   `forma_pagamento` (text, opcional — `'pix'`, `'dinheiro'`, `'debito'` ou `'credito'`, com `check`; nulo é "não informado", #145)
     -   `parcelas` (integer, opcional — de 1 a 12, só com `'credito'`, #145)
+    -   `origem` (text, opcional — `'anuncio'`, `'instagram'`, `'indicacao'` ou `'ja_cliente'`, com `check`; nulo é "não informado", RF-005)
 
 A tabela é lida via stream ordenada por `data`; o agrupamento por período, a contagem por dia e a ordem dentro do período são calculados no app (`lib/utils/agenda.dart`), porque a stream já traz todos os atendimentos em memória — mesmo raciocínio da busca client-side (§7). O campo de observação (RF-005) entra por `alter table` na sua entrega. A escrita (RF-005, #77) usa `insert` e `update` pela chave primária, com o mapa de `Atendimento.toMap()`; não exigiu mudança de schema.
 
@@ -74,6 +75,16 @@ alter table public.atendimentos
     check (parcelas between 1 and 12),
   add constraint parcelas_so_no_credito
     check (parcelas is null or forma_pagamento = 'credito');
+```
+
+**Origem do cliente (RF-005, "De onde veio?").** Coluna opcional `origem`, sem `default`: nula vale "não informado", então atendimentos antigos e linhas da fila do aparelho no formato antigo continuam válidas. Fica no atendimento, e não no cliente, porque o mesmo cliente pode chegar por caminhos diferentes a cada serviço. O app só cita a coluna quando a origem é informada (`Atendimento.toMap`) ou tirada na edição (`updateAtendimento(limparOrigem: true)`). **Ordem de instalação:** com a coluna ausente, um atendimento novo com origem seria recusado pelo banco e travaria a fila (§10); por isso o SQL vem **antes** do APK novo.
+
+SQL **ainda não aplicado** (o desenvolvedor roda no painel):
+
+```sql
+alter table public.atendimentos
+  add column if not exists origem text
+    check (origem in ('anuncio','instagram','indicacao','ja_cliente'));
 ```
 
 **Anotar sem internet (RNF-007, issue #94) sem mudança de schema.** O id de um atendimento novo e o de um cliente provisório passam a ser gerados **no app** (uuid v4), e o `criado_em` do atendimento vai do aparelho (a hora em que foi anotado, não a do envio). As colunas mantêm os `default`; o app só os preenche. O envio é `upsert(..., onConflict: 'id', ignoreDuplicates: true)` — `insert ... on conflict do nothing`: reenviar um item que o banco já gravou (resposta perdida no caminho) não duplica nem sobrescreve. A política `mvp_acesso_total_anon` já cobre o comando.
@@ -604,6 +615,7 @@ A auditoria registrou cobertura real de 0% — o único teste era o template pad
 | 2026-12-15 | 2.37 | Wilson Gorosthides | §8: testes do que o service manda ao banco (cliente HTTP falso, sem rede), contrato com o schema por retrato versionado e agendamento dos avisos com plugin falso; mudou o schema, o PR atualiza `test/fixtures/esquema_do_banco.json`. |
 | 2026-12-18 | 2.38 | Wilson Gorosthides | §4: colunas `forma_pagamento` e `parcelas` de `atendimentos` (forma de pagamento, #145 parte a1) e SQL ainda não aplicado; §7.2: quando perguntar a forma (marca na hora e folha dispensável). |
 | 2026-12-19 | 2.39 | Wilson Gorosthides | §4: SQL da forma de pagamento (#145, parte a1) confirmado como aplicado no banco real. |
+| 2026-12-23 | 2.40 | Wilson Gorosthides | §4: coluna `origem` de `atendimentos` (de onde veio o cliente, RF-005), SQL ainda não aplicado e a ordem SQL antes do APK. |
 
 ## 12. Ambiente de Desenvolvimento
 Os seguintes softwares e configurações são necessários para iniciar o desenvolvimento:

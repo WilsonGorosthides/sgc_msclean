@@ -92,6 +92,9 @@ class _AtendimentoFormScreenState extends State<AtendimentoFormScreen> {
   late FormaDePagamento? _forma = widget.atendimento?.forma;
   late int? _parcelas = widget.atendimento?.parcelas;
 
+  // De onde veio o cliente (RF-005, CT-113): opcional; tocar de novo tira.
+  late OrigemDoCliente? _origem = widget.atendimento?.origem;
+
   bool get _mostraForma => widget.atendimento?.pago == true;
 
   Future<void> _escolherForma() async {
@@ -298,10 +301,12 @@ class _AtendimentoFormScreenState extends State<AtendimentoFormScreen> {
         local: _localController.text.trim(),
         pecas: _pecas,
         valor: RodapeDoTotal.valorACobrar(_pecas, _valorManual),
+        origem: _origem,
       );
       if (_editando) {
-        await _service.updateAtendimento(atendimento);
         final antes = widget.atendimento!;
+        await _service.updateAtendimento(atendimento,
+            limparOrigem: antes.origem != null && _origem == null);
         if (_mostraForma && (_forma != antes.forma || _parcelas != antes.parcelas)) {
           await _service.marcarFormaDePagamento(antes.id!, _forma,
               parcelas: _parcelas);
@@ -464,6 +469,23 @@ class _AtendimentoFormScreenState extends State<AtendimentoFormScreen> {
                 ),
               ),
             ],
+            const SizedBox(height: AppSpacing.xl),
+
+            const _Secao(titulo: 'De onde veio? (opcional)'),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (final o in OrigemDoCliente.values)
+                  ChoiceChip(
+                    key: Key('origem_${o.codigo}'),
+                    label: Text(o.rotulo),
+                    selected: _origem == o,
+                    onSelected: (marcar) =>
+                        setState(() => _origem = marcar ? o : null),
+                  ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.xl),
 
             // PEÇAS E VALOR (#134, CT-101): uma linha de resumo; o seletor

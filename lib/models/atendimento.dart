@@ -34,6 +34,28 @@ enum FormaDePagamento {
   }
 }
 
+// De onde veio o cliente deste atendimento (RF-005). O código é o gravado na
+// coluna `origem`; nulo é "não informado".
+enum OrigemDoCliente {
+  anuncio('anuncio', 'Anúncio'),
+  instagram('instagram', 'Instagram'),
+  indicacao('indicacao', 'Indicação'),
+  jaCliente('ja_cliente', 'Já era cliente');
+
+  const OrigemDoCliente(this.codigo, this.rotulo);
+
+  final String codigo;
+  final String rotulo;
+
+  // Valor ausente ou desconhecido vira "não informado", sem quebrar a leitura.
+  static OrigemDoCliente? fromBanco(dynamic valor) {
+    for (final o in values) {
+      if (o.codigo == valor) return o;
+    }
+    return null;
+  }
+}
+
 // Rótulo curto do cartão da agenda: "Pix", "Crédito" e "Crédito 3x" (só com
 // mais de uma parcela). Nulo quando a forma não foi informada.
 String? rotuloDaForma(FormaDePagamento? forma, int? parcelas) {
@@ -70,6 +92,9 @@ class Atendimento {
   final FormaDePagamento? forma;
   final int? parcelas;
 
+  // De onde veio o cliente (RF-005); nula = não informado.
+  final OrigemDoCliente? origem;
+
   // Gravado no aparelho e ainda não enviado ao banco (RNF-007, #94). Não é
   // coluna: vem da fila do EspelhoLocal.
   final bool pendente;
@@ -101,6 +126,7 @@ class Atendimento {
             : (forma != null && forma != FormaDePagamento.credito)
                 ? null
                 : (parcelas ?? this.parcelas),
+        origem: origem,
         pendente: pendente,
       );
 
@@ -118,6 +144,7 @@ class Atendimento {
     this.pago = false,
     this.forma,
     this.parcelas,
+    this.origem,
     this.pendente = false,
   });
 
@@ -144,6 +171,7 @@ class Atendimento {
       pago: map['pago'] == true,
       forma: FormaDePagamento.fromBanco(map['forma_pagamento']),
       parcelas: map['parcelas'] is num ? (map['parcelas'] as num).toInt() : null,
+      origem: OrigemDoCliente.fromBanco(map['origem']),
       pendente: pendente,
     );
   }
@@ -151,7 +179,9 @@ class Atendimento {
   // Mapa para escrita no banco; sem id (gerado pelo Supabase), sem criado_em
   // (default now() na tabela) e sem feito/pago/forma: as marcas têm escrita
   // própria (marcarConclusao, marcarFormaDePagamento), para salvar o
-  // formulário não apagar uma marca.
+  // formulário não apagar uma marca. A origem só vai quando informada: sem
+  // ela, o app não cita a coluna (tirar a origem é o `limparOrigem` do
+  // updateAtendimento).
   Map<String, dynamic> toMap() => {
         'data': '${data.year}-${_dois(data.month)}-${_dois(data.day)}',
         'periodo': periodo.name,
@@ -160,6 +190,7 @@ class Atendimento {
         'local': local,
         'pecas': pecas.map((p) => p.toMap()).toList(),
         'valor': valor,
+        if (origem != null) 'origem': origem!.codigo,
       };
 
   static String _dois(int n) => n.toString().padLeft(2, '0');

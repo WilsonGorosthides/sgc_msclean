@@ -144,7 +144,7 @@ O sistema deve permitir trazer nome e telefone de um contato do celular, em vez 
 #### RF-005 - Registrar Atendimento
 O sistema deve permitir registrar um atendimento em uma data da agenda.
 
-* **Dados:** Data, **Período** (manhã/tarde), Hora (opcional), Cliente, Local (opcional), **Peças do serviço**, Valor, Observação (opcional).
+* **Dados:** Data, **Período** (manhã/tarde), Hora (opcional), Cliente, Local (opcional), Origem do cliente (opcional), **Peças do serviço**, Valor, Observação (opcional).
 * **Critérios de aceitação:**
   - O registro parte de um dia da agenda: a Data já vem preenchida com o dia selecionado.
   - **Cliente e Período são obrigatórios.** **Hora é opcional** — a proprietária organiza o dia por período e acerta o horário exato na conversa, conforme a rota; exigir hora no registro obrigaria a inventar um dado que ela não tem no momento.
@@ -160,6 +160,8 @@ O sistema deve permitir registrar um atendimento em uma data da agenda.
   - Ao salvar, o atendimento passa a constar no dia e no período correspondentes da agenda.
   - Na **edição**, o dia do atendimento pode ser **trocado** por um calendário (adiar ou corrigir o dia anotado errado); salvo, o atendimento passa para o dia novo, com peças, valor e marcas, e a agenda passa a mostrar esse dia.
   - Na **edição**, o atendimento pode ser **excluído**, após confirmação (cliente que desmarcou ou anotação errada); sem internet, a exclusão avisa e não acontece.
+  - Ao registrar ou editar, uma pergunta **opcional** "De onde veio?" guarda a **origem** do cliente naquele atendimento: **Anúncio**, **Instagram**, **Indicação** ou **Já era cliente**. Um toque marca; sem marcar, fica "não informado" e nada bloqueia o registro.
+  - A origem pode ser **trocada ou tirada** na edição (tocar de novo na opção marcada tira), inclusive nos atendimentos antigos, que ficam "não informados".
 
 #### RF-010 - Agenda por Data
 O sistema deve exibir os atendimentos organizados por dia, abrir nessa visão, e permitir enxergar a **semana** e o **mês**.
@@ -443,3 +445,4 @@ O sistema deve ter um mecanismo de login para o único usuário (a proprietária
 | 2026-11-19 | 3.20 | Wilson Gorosthides | RF-011: resumo do histórico no atendimento, sob o cliente escolhido (issue #129, achado do teste manual do #81). |
 | 2026-12-12 | 3.21 | Wilson Gorosthides | RF-009: ícone de mapa no cartão do atendimento da agenda abre o Local no Google Maps (issue #88). |
 | 2026-12-18 | 3.22 | Wilson Gorosthides | RF-014 ganha a forma de pagamento (#145, parte a1): oferta sem bloquear ao marcar o pago, correção pelo formulário, apagada ao desmarcar e rótulo no cartão; notas do RF-006 e do RF-010 revistas (o método é registrado; totais por período seguem fora). |
+| 2026-12-23 | 3.23 | Wilson Gorosthides | RF-005 ganha a origem do cliente ("De onde veio?"): opcional, gravada no atendimento e corrigível na edição. |

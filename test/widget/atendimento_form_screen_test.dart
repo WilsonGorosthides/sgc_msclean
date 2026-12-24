@@ -698,6 +698,77 @@ void main() {
 
     expect(find.byKey(const Key('campo_forma_pagamento')), findsNothing);
   });
+
+  // ---- RF-005: de onde veio o cliente (CT-113, CT-114) ----
+
+  bool marcada(WidgetTester tester, String chave) =>
+      tester.widget<ChoiceChip>(find.byKey(Key(chave))).selected;
+
+  Atendimento doAnuncio() => Atendimento(
+        id: 'a',
+        data: dia,
+        periodo: Periodo.manha,
+        clienteId: '1',
+        origem: OrigemDoCliente.anuncio,
+      );
+
+  testWidgets('origem é opcional: sem tocar, grava "não informado"',
+      (tester) async {
+    await bombear(tester);
+    expect(find.text('De onde veio? (opcional)'), findsOneWidget);
+    for (final rotulo in ['Anúncio', 'Instagram', 'Indicação', 'Já era cliente']) {
+      expect(find.text(rotulo), findsOneWidget);
+    }
+    await tocar(tester, 'escolher_cliente_1');
+    await tocar(tester, 'escolher_manha');
+
+    expect((await salvarECapturar(tester)).origem, isNull);
+  });
+
+  testWidgets('origem: vale a última opção tocada', (tester) async {
+    await bombear(tester);
+    await tocar(tester, 'escolher_cliente_1');
+    await tocar(tester, 'escolher_manha');
+    await tocar(tester, 'origem_anuncio');
+    await tocar(tester, 'origem_indicacao');
+    expect(marcada(tester, 'origem_anuncio'), isFalse);
+    expect(marcada(tester, 'origem_indicacao'), isTrue);
+
+    expect((await salvarECapturar(tester)).origem, OrigemDoCliente.indicacao);
+  });
+
+  testWidgets('edição mostra a origem e tocar de novo tira', (tester) async {
+    when(() => service.updateAtendimento(any(),
+        limparOrigem: any(named: 'limparOrigem'))).thenAnswer((_) async {});
+    await bombear(tester, atendimento: doAnuncio());
+    expect(marcada(tester, 'origem_anuncio'), isTrue);
+
+    await tocar(tester, 'origem_anuncio');
+    expect(marcada(tester, 'origem_anuncio'), isFalse);
+    await tocar(tester, 'botao_salvar');
+    await tester.pumpAndSettle();
+
+    final gravado = verify(() =>
+            service.updateAtendimento(captureAny(), limparOrigem: true))
+        .captured
+        .single as Atendimento;
+    expect(gravado.origem, isNull);
+  });
+
+  testWidgets('atendimento antigo ganha a origem na edição', (tester) async {
+    when(() => service.updateAtendimento(any(),
+        limparOrigem: any(named: 'limparOrigem'))).thenAnswer((_) async {});
+    await bombear(tester, atendimento: pagoComPix());
+    await tocar(tester, 'origem_ja_cliente');
+    await tocar(tester, 'botao_salvar');
+    await tester.pumpAndSettle();
+
+    final gravado = verify(() =>
+            service.updateAtendimento(captureAny(), limparOrigem: false))
+        .captured
+        .single as Atendimento;
+    expect(gravado.origem, OrigemDoCliente.jaCliente);
+  });
 }
 
 String textoDe(WidgetTester tester, String chave) =>

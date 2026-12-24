@@ -95,6 +95,33 @@ void main() {
       expect(depois.parcelas, 3);
     });
 
+    test('origem: gravada, mantida ao salvar outra coisa e tirada', () async {
+      final servico = ServicoDeDemonstracao(hoje: hoje);
+      final a = (await servico.getAtendimentosStream().first).first;
+      Future<OrigemDoCliente?> origem() async =>
+          (await servico.getAtendimentosStream().first)
+              .firstWhere((x) => x.id == a.id)
+              .origem;
+      Atendimento editado([OrigemDoCliente? o]) => Atendimento(
+          id: a.id,
+          data: a.data,
+          periodo: a.periodo,
+          clienteId: a.clienteId,
+          origem: o);
+
+      await servico.updateAtendimento(editado(OrigemDoCliente.instagram));
+      expect(await origem(), OrigemDoCliente.instagram);
+      await servico.updateAtendimento(editado());
+      expect(await origem(), OrigemDoCliente.instagram);
+      await servico.updateAtendimento(editado(), limparOrigem: true);
+      expect(await origem(), isNull);
+
+      await servico.addAtendimento(editado(OrigemDoCliente.anuncio));
+      final todos = await servico.getAtendimentosStream().first;
+      expect(todos.where((x) => x.origem == OrigemDoCliente.anuncio),
+          isNotEmpty);
+    });
+
     testWidgets('abre a agenda com os clientes fictícios, sem o banco',
         (tester) async {
       tester.view.physicalSize = const Size(1200, 2400);

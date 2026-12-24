@@ -135,6 +135,7 @@ class ServicoDeDemonstracao extends SupabaseService {
     pago: a.pago,
     forma: a.forma,
     parcelas: a.parcelas,
+    origem: a.origem,
   );
 
   @override
@@ -146,7 +147,8 @@ class ServicoDeDemonstracao extends SupabaseService {
   }
 
   @override
-  Future<void> updateAtendimento(Atendimento atendimento) async {
+  Future<void> updateAtendimento(Atendimento atendimento,
+      {bool limparOrigem = false}) async {
     final i = _atendimentos.indexWhere((a) => a.id == atendimento.id);
     if (i >= 0) {
       // como no banco: o formulário não grava as marcas nem a forma, que têm
@@ -166,6 +168,7 @@ class ServicoDeDemonstracao extends SupabaseService {
         pago: antes.pago,
         forma: antes.forma,
         parcelas: antes.parcelas,
+        origem: limparOrigem ? null : (atendimento.origem ?? antes.origem),
       );
     }
     _avisar();

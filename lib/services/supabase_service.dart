@@ -108,10 +108,15 @@ class SupabaseService {
       _espelho.registrarAtendimento(atendimento);
 
   // Atualiza um atendimento existente (RF-005: hora alterável depois).
-  Future<void> updateAtendimento(Atendimento atendimento) async {
+  // `limparOrigem`: ela tirou a origem do cliente; só então a coluna vai nula.
+  Future<void> updateAtendimento(Atendimento atendimento,
+      {bool limparOrigem = false}) async {
     await _supabase
         .from('atendimentos')
-        .update(atendimento.toMap())
+        .update({
+          ...atendimento.toMap(),
+          if (limparOrigem) 'origem': null,
+        })
         .eq('id', atendimento.id!);
   }
 

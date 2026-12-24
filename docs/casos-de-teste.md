@@ -685,6 +685,27 @@
 - **Resultado esperado:** cancelar não apaga; confirmar apaga pelo id e volta à
   agenda; a falha avisa e mantém o formulário aberto.
 
+### CT-113 — Origem do cliente no registro, sem obrigar
+- **Critério:** "Ao registrar ou editar, uma pergunta **opcional** "De onde veio?" guarda a **origem** do cliente naquele atendimento: **Anúncio**, **Instagram**, **Indicação** ou **Já era cliente**. Um toque marca; sem marcar, fica "não informado" e nada bloqueia o registro."
+- **Tipo:** Unitário + Widget · **Situação:** implementado — `atendimento_form_screen_test: origem é opcional: sem tocar, grava "não informado"` · `atendimento_form_screen_test: origem: vale a última opção tocada` · `atendimento_test: origem do cliente: lê a origem; nula, ausente ou desconhecida é "não informado"` · `atendimento_test: origem do cliente: toMap só cita a origem quando ela foi informada` · `espelho_local_test: a origem do cliente vai na fila junto do atendimento` · `contrato_do_banco_test: origem do cliente: o app e o check do banco são os mesmos conjuntos`
+- **Pré-condições:** formulário de atendimento novo; banco com e sem a coluna `origem`; uma linha sem origem e outra com origem desconhecida.
+- **Passos:**
+  1. Escolher cliente e período e salvar sem tocar em "De onde veio?".
+  2. Repetir tocando em "Anúncio", depois em "Indicação", e salvar.
+  3. Repetir o passo 2 sem internet.
+  4. Ler as linhas sem origem e com origem desconhecida.
+- **Resultado esperado:** no passo 1 o atendimento é gravado e o envio **não cita** a coluna `origem`; no passo 2 só a última opção fica marcada e é ela que é gravada; no passo 3 a origem vai na fila do aparelho junto do atendimento; no passo 4 a leitura dá "não informado", sem quebrar.
+
+### CT-114 — Trocar ou tirar a origem na edição
+- **Critério:** "A origem pode ser **trocada ou tirada** na edição (tocar de novo na opção marcada tira), inclusive nos atendimentos antigos, que ficam "não informados"."
+- **Tipo:** Unitário + Widget · **Situação:** implementado — `atendimento_form_screen_test: edição mostra a origem e tocar de novo tira` · `atendimento_form_screen_test: atendimento antigo ganha a origem na edição` · `supabase_service_banco_test: atualizar sem origem não cita a coluna; tirar a origem manda nulo` · `atendimento_test: origem do cliente: marcar feito e pago mantém a origem` · `modo_demonstracao_test: origem: gravada, mantida ao salvar outra coisa e tirada`
+- **Pré-condições:** um atendimento com origem "Anúncio" e um antigo, sem origem.
+- **Passos:**
+  1. Abrir o primeiro: "Anúncio" vem marcado. Tocar nele de novo e salvar.
+  2. Abrir o antigo, tocar em "Já era cliente" e salvar.
+  3. Marcar "feito" e "pago" num atendimento com origem.
+- **Resultado esperado:** no passo 1 a gravação leva a origem nula; no passo 2 leva `ja_cliente`; no passo 3 a origem continua a mesma.
+
 ## RF-010 — Agenda por Data
 
 > Os testes automatizados da agenda recebem a data de "hoje" por injeção (relógio
@@ -1449,3 +1470,4 @@ falso, que pode estar "fora do ar", e um armazenamento em memória no lugar do
 | 2026-11-17 | 1.36 | Wilson Gorosthides | CT-055 ganha o teste da linha repetida pelo banco (bug #128: atendimento em dobro na agenda). |
 | 2026-12-18 | 1.55 | Wilson Gorosthides | CT-109 a CT-112 (issue #145, parte a1): oferta da forma de pagamento ao marcar o pago, escolha com parcelas e rótulo no cartão, forma apagada ao desmarcar e correção pelo formulário; implementados nos testes de `atendimento_test`, `supabase_service_banco_test`, `contrato_do_banco_test`, `agenda_screen_test`, `atendimento_form_screen_test`, `folha_forma_de_pagamento_test` e `modo_demonstracao_test`. |
 | 2026-12-18 | 1.56 | Wilson Gorosthides | CT-093 ganha o passo de levar a tela até o cartão de Outros e de Colchão (issue #155), com três testes em `seletor_de_pecas_test`. |
+| 2026-12-23 | 1.57 | Wilson Gorosthides | CT-113 e CT-114 (origem do cliente no atendimento, RF-005). |

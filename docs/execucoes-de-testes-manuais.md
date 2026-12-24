@@ -47,6 +47,16 @@ como **outro app**: desinstalar o antigo primeiro, para não ficarem dois ícone
 Conferir também que o APK novo abre a agenda **com dados** (a permissão de
 internet passou a valer no release).
 
+**SQL a aplicar, antes de instalar o APK** (origem do cliente; `arquitetura.md`
+§4). Antes, conferir que nenhum cartão da agenda da usuária mostra "aguardando
+envio":
+
+```sql
+alter table public.atendimentos
+  add column if not exists origem text
+    check (origem in ('anuncio','instagram','indicacao','ja_cliente'));
+```
+
 ### #123 — Tabela de preços editável (RF-013, parte 1)
 
 Os demais passos foram aprovados na Execução 016.
@@ -72,6 +82,19 @@ Os demais passos foram aprovados na Execução 016.
    "Colchão". (CT-093)
 4. Tocar duas vezes em "Cadeira". **Esperado:** o quadro mostra ×2 e a tela não
    se move. (CT-093)
+
+### Origem do cliente — "De onde veio?" (RF-005)
+
+**Onde rodar:** demonstração, no celular.
+
+1. Novo atendimento: escolher cliente e período e salvar sem tocar em "De onde
+   veio?". **Esperado:** salva normalmente. (CT-113)
+2. Outro atendimento: tocar em "Anúncio", depois em "Indicação", e salvar.
+   Reabrir. **Esperado:** só "Indicação" fica marcada. (CT-113)
+3. Tocar de novo em "Indicação" e salvar. Reabrir. **Esperado:** nada marcado.
+   (CT-114)
+4. No app real, **só olhando**, depois do SQL e do APK: abrir um atendimento
+   antigo. **Esperado:** abre com os dados e nenhuma origem marcada. (CT-114)
 
 ## Execução 001 — Verificação manual do RF-001 (pré-merge do PR #44)
 
@@ -740,3 +763,4 @@ da #123 e o SQL da #145.
 | 2026-12-18 | 1.45 | Wilson Gorosthides | Execução 016 (pilha #123, #124, #141, #129, #88 e #145 parte a1, na demonstração): aprovada com ressalvas (#155, #156), com três defeitos corrigidos no PR #154; ficam na pilha dois passos adiados da #123 e o SQL da forma de pagamento. |
 | 2026-12-18 | 1.46 | Wilson Gorosthides | Pilha: entram os passos de levar a tela até o cartão de Outros e de Colchão (#155, CT-093), sem SQL. |
 | 2026-12-19 | 1.47 | Wilson Gorosthides | Pilha: SQL da forma de pagamento (#145, parte a1) aplicado pelo desenvolvedor no banco real; sai o aviso do topo. |
+| 2026-12-23 | 1.48 | Wilson Gorosthides | Pilha: SQL da origem do cliente (a aplicar antes do APK) e os passos do "De onde veio?" (RF-005). |
