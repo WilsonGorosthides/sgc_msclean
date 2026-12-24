@@ -1,5 +1,5 @@
 {
-  "_como_atualizar": "Retrato do schema public do Supabase (docs/arquitetura.md §4), tirado em 2026-12-15 do projeto de testes e conferido em 2026-12-16 com o banco real; em 2026-12-18 ganhou forma_pagamento e parcelas (SQL de docs/arquitetura.md §4, ainda a aplicar) (colunas, tipos, nulos e defaults; os checks nao foram conferidos no real). Se o desenvolvedor mudar o schema no painel, atualize este arquivo no mesmo PR; test/unit/contrato_do_banco_test.dart compara o que o app grava com ele. Cada coluna: [tipo, aceita_nulo, tem_default, valores_aceitos_pelo_check ou null].",
+  "_como_atualizar": "Retrato do schema public do Supabase (docs/arquitetura.md §4), tirado em 2026-12-15 do projeto de testes e conferido em 2026-12-16 com o banco real; em 2026-12-18 ganhou forma_pagamento e parcelas (aplicadas em 2026-12-19); em 2026-12-23 ganhou origem (SQL de docs/arquitetura.md §4, ainda a aplicar) (colunas, tipos, nulos e defaults; os checks nao foram conferidos no real). Se o desenvolvedor mudar o schema no painel, atualize este arquivo no mesmo PR; test/unit/contrato_do_banco_test.dart compara o que o app grava com ele. Cada coluna: [tipo, aceita_nulo, tem_default, valores_aceitos_pelo_check ou null].",
   "clientes": {
     "id": ["uuid", false, true, null],
     "nome": ["text", false, false, null],
@@ -19,7 +19,8 @@
     "feito": ["boolean", false, true, null],
     "pago": ["boolean", false, true, null],
     "forma_pagamento": ["text", true, false, ["pix", "dinheiro", "debito", "credito"]],
-    "parcelas": ["integer", true, false, null]
+    "parcelas": ["integer", true, false, null],
+    "origem": ["text", true, false, ["anuncio", "instagram", "indicacao", "ja_cliente"]]
   },
   "precos": {
     "id": ["uuid", false, true, null],
